@@ -1,0 +1,35 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test ./...
+  # Every negative control breaks one rule on purpose; a test must go red for each.
+  controls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Negative controls
+        run: |
+          fail=0
+          for s in scripts/mutate-*.sh; do
+            echo "== $s"
+            out=$("$s" 2>&1) || fail=1
+            echo "$out"
+            echo "$out" | grep -qE 'STILL GREEN|ANCHOR MISSING|BASELINE RED' && fail=1
+          done
+          exit $fail

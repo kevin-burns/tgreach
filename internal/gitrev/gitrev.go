@@ -1,0 +1,115 @@
+// Package gitrev is an adapter: it materialises a directory of a git repository as it was at
+// a revision, so the readers can load the old configuration exactly as they load the new one.
+// Nothing else in tgreach knows about git.
+package gitrev
+
+import (
+	"fmt"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+)
+
+// Checkout returns a temporary directory holding dir as it was at rev (any revision git
+// accepts), and a cleanup function. The whole repository is extracted, so relative paths that
+// leave dir (../modules, root.hcl above it) still resolve.
+//
+// Installed modules (.terraform directories) are untracked; the working tree's are linked into
+// the old tree, so a remote module does not look "added" just because it was not in git. A
+// change of module source or version is still visible: it changes the module call's content.
+func Checkout(dir, rev string) (string, func(), error) {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return "", nil, err
+	}
+	top, err := run(abs, "rev-parse", "--show-toplevel")
+	if err != nil {
+		return "", nil, err
+	}
+	top = strings.TrimSpace(top)
+	if top, err = filepath.EvalSymlinks(top); err != nil {
+		return "", nil, err
+	}
+	if abs, err = filepath.EvalSymlinks(abs); err != nil {
+		return "", nil, err
+	}
+	rel, err := filepath.Rel(top, abs)
+	if err != nil {
+		return "", nil, err
+	}
+	if _, err := run(top, "rev-parse", "--verify", "--quiet", rev+"^{commit}"); err != nil {
+		return "", nil, fmt.Errorf("unknown revision %q", rev)
+	}
+	tmp, err := os.MkdirTemp("", "tgreach-rev-")
+	if err != nil {
+		return "", nil, err
+	}
+	cleanup := func() { _ = os.RemoveAll(tmp) }
+	archive := exec.Command("git", "archive", "--format=tar", rev)
+	archive.Dir = top
+	untar := exec.Command("tar", "-x", "-C", tmp)
+	pipe, err := archive.StdoutPipe()
+	if err != nil {
+		cleanup()
+		return "", nil, err
+	}
+	untar.Stdin = pipe
+	var stderr strings.Builder
+	archive.Stderr = &stderr
+	if err := untar.Start(); err != nil {
+		cleanup()
+		return "", nil, err
+	}
+	if err := archive.Run(); err != nil {
+		cleanup()
+		return "", nil, fmt.Errorf("git archive %s: %v %s", rev, err, stderr.String())
+	}
+	if err := untar.Wait(); err != nil {
+		cleanup()
+		return "", nil, fmt.Errorf("tar: %w", err)
+	}
+	if err := linkInstalled(abs, filepath.Join(tmp, rel)); err != nil {
+		cleanup()
+		return "", nil, err
+	}
+	return filepath.Join(tmp, rel), cleanup, nil
+}
+
+// linkInstalled symlinks every .terraform directory under from into the same place under to.
+func linkInstalled(from, to string) error {
+	return filepath.WalkDir(from, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || !d.IsDir() {
+			return err
+		}
+		if d.Name() == ".git" || d.Name() == ".terragrunt-cache" {
+			return filepath.SkipDir
+		}
+		if d.Name() != ".terraform" {
+			return nil
+		}
+		rel, _ := filepath.Rel(from, p)
+		dst := filepath.Join(to, rel)
+		if _, err := os.Lstat(dst); err == nil {
+			return filepath.SkipDir // tracked in git (unusual): keep the revision's copy
+		}
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+			return err
+		}
+		if err := os.Symlink(p, dst); err != nil {
+			return err
+		}
+		return filepath.SkipDir
+	})
+}
+
+func run(dir string, args ...string) (string, error) {
+	cmd := exec.Command("git", args...)
+	cmd.Dir = dir
+	out, err := cmd.Output()
+	if err != nil {
+		return "", fmt.Errorf("git %s: %w", strings.Join(args, " "), err)
+	}
+	return string(out), nil
+}

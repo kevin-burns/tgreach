@@ -1,0 +1,67 @@
+# tgreach PR comment: what a change reaches downstream, from the git diff alone
+# (blast --since; no cloud access, no cloud credentials). Advisory: it never blocks a merge
+# unless tgreach itself fails. Copy to .github/workflows/ and set TREES to your trees.
+# The comment starts with <!-- tgreach -->; later pushes update it instead of adding one.
+name: tgreach
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: write
+env:
+  GS_VERSION: v0.1.0
+  # One entry per tree: "--live DIR" for a Terragrunt live tree, "--root DIR" for a plain
+  # Terraform root module. Separate entries with a newline.
+  TREES: |
+    --live live
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0               # blast --since needs the base revision
+      - name: Fetch tgreach
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$GS_VERSION" -R kevin-burns/tgreach -p tgreach-linux-amd64 -O /usr/local/bin/tgreach --clobber
+          chmod +x /usr/local/bin/tgreach
+          tgreach version
+      - name: Render
+        run: |
+          # The merge-base, not the tip of the base branch: later commits there are not this PR's.
+          base=$(git rev-parse --short=8 "$(git merge-base "origin/${{ github.base_ref }}" HEAD)")
+          : > body.md
+          failed=0
+          while IFS= read -r t; do
+            [ -n "$t" ] || continue
+            # A tree tgreach cannot read must show in the comment: an earlier comment would
+            # otherwise stay up, describing a previous push.
+            if ! tgreach blast $t --since "$base" --markdown > part.md 2> err.txt; then
+              { echo "### tgreach: \`${t#* }\` failed"; echo; echo '```'; tail -20 err.txt; echo '```'; echo; } >> body.md
+              failed=1; continue
+            fi
+            grep -q '^\*\*No configuration change' part.md || sed 1d part.md >> body.md
+          done <<< "$TREES"
+          { echo '<!-- tgreach -->'
+            if [ -s body.md ]; then cat body.md
+            else echo '### tgreach'; echo; echo '**No configuration change.**'; fi
+          } > gs.md
+          cat gs.md >> "$GITHUB_STEP_SUMMARY"
+          echo "GS_FAILED=$failed" >> "$GITHUB_ENV"
+      - name: Post or update the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- tgreach -->")) | .id' | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@gs.md > /dev/null
+          else
+            gh pr comment "$PR" --body-file gs.md
+          fi
+      - name: Fail when a tree could not be read
+        run: test "$GS_FAILED" = 0

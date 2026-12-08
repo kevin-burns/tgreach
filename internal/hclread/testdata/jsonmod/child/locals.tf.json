@@ -1,0 +1,1 @@
+{ "locals": { "from_json": "${var.in}-x" } }

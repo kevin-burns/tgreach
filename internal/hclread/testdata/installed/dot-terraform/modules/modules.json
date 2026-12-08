@@ -1,0 +1,1 @@
+{"Modules":[{"Key":"","Source":"","Dir":"."},{"Key":"net","Source":"registry.terraform.io/example/net/aws","Version":"1.0.0","Dir":".terraform/modules/net"},{"Key":"net.loc","Source":"./modules/local","Dir":".terraform/modules/net/modules/local"},{"Key":"net.sub","Source":"registry.terraform.io/example/sub/aws","Version":"2.0.0","Dir":".terraform/modules/net.sub"}]}

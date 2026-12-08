@@ -1,0 +1,8 @@
+/tgreach
+/dist/
+.terraform/
+.terragrunt-cache/
+*.tfstate
+*.tfstate.*
+tfplan.bin
+*.log

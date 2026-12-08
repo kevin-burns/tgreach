@@ -1,0 +1,6 @@
+{"format_version":"1.2","output_changes":{
+ "same":{"actions":["no-op"],"before":"a","after":"a","after_unknown":false},
+ "edited":{"actions":["update"],"before":"a","after":"b","after_unknown":false},
+ "unknown":{"actions":["update"],"before":"vpc-1","after_unknown":true},
+ "added":{"actions":["create"],"after":"x","after_unknown":false},
+ "gone":{"actions":["delete"],"before":"x","after_unknown":false}}}

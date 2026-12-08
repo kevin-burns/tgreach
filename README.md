@@ -1,5 +1,7 @@
 # tgreach
 
+![tgreach: what a Terragrunt change actually reaches, and which units it can prove are unaffected](docs/img/social-preview.png)
+
 tgreach reads a Terragrunt live tree. Before you apply a change, it answers one question:
 **which other units does this change actually affect, and which can you skip?**
 
@@ -245,6 +247,30 @@ The root is one unit (`root`), so `blast` lists the resources inside it that a c
 reach, through module inputs, outputs, `depends_on` and providers. There is no `affected`
 for a single root: its own plan already says what changes. tgreach does not read
 `terraform_remote_state`, so it does not link separate Terraform roots to each other.
+
+## Questions
+
+**Does it work on plain Terraform, without Terragrunt?** Partly. `blast`, `stats` and `reach`
+take a single root module with `--root DIR`. tgreach does not read
+`terraform_remote_state`, so it does not link separate roots to each other. `affected` needs
+Terragrunt units. See [Terraform without Terragrunt](#terraform-without-terragrunt---root).
+
+**Does it read Terraform state?** No. tgreach reads configuration only: HCL, the files it
+names, and optionally one plan in JSON. It needs no state, no credentials and no network.
+Drift and resources created outside code are out of scope.
+
+**How is it different from Stategraph, Terramate or Terragrunt's own filters?**
+
+- Terragrunt's `--filter` and Git filters select whole units by dependency. tgreach looks
+  at which output a dependent reads. It also follows `read_terragrunt_config` dependencies,
+  which Terragrunt's dependency graph does not include.
+- Stategraph is a hosted product that keeps your state in its own database. tgreach is a
+  local command over your repository. Nothing leaves it.
+- Terramate's change detection selects stacks. tgreach selects units by the outputs they
+  read.
+
+tgreach is not a replacement for any of these. It answers one question before a plan:
+which units can this change reach?
 
 ## The soundness floor: what is kept and why
 

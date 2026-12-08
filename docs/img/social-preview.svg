@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f2a93b"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker>
+  </defs>
+  <rect width="1280" height="640" fill="#0e141b"/>
+  <rect x="0" y="0" width="1280" height="6" fill="#f2a93b"/>
+
+  <!-- left: name and promise -->
+  <text x="72" y="170" font-family="Menlo" font-weight="bold" font-size="92" fill="#f5f7fa">tgreach</text>
+  <text font-family="Helvetica Neue, Helvetica, Arial" font-size="34" fill="#d6dde6">
+    <tspan x="72" y="250">What a Terragrunt change</tspan>
+    <tspan x="72" y="294">actually reaches, and which</tspan>
+    <tspan x="72" y="338">units it can prove are</tspan>
+    <tspan x="72" y="382">unaffected. Before you apply.</tspan>
+  </text>
+  <text font-family="Helvetica Neue, Helvetica, Arial" font-size="22" fill="#8b98a8">
+    <tspan x="72" y="462">Reads configuration only: no state,</tspan>
+    <tspan x="72" y="492">no credentials, no server.</tspan>
+  </text>
+  <text x="72" y="580" font-family="Menlo" font-size="22" fill="#f2a93b">brew install kevin-burns/tap/tgreach</text>
+
+  <!-- right: one change, seven dependents, three reached (gs-testbed/deep, queue rename) -->
+  <g font-family="Menlo" font-size="17">
+    <rect x="690" y="323" width="150" height="54" rx="10" fill="#f2a93b"/>
+    <text x="765" y="356" text-anchor="middle" fill="#0e141b" font-weight="bold">platform</text>
+    <path d="M840,338 C910,338 915,140 990,140" stroke="#f2a93b" stroke-width="3" fill="none" marker-end="url(#a)"/>
+    <rect x="995" y="118" width="200" height="44" rx="8" fill="#16a34a"/>
+    <text x="1095" y="146" text-anchor="middle" fill="#f5f7fa">service</text>
+    <path d="M840,342 C910,342 915,210 990,210" stroke="#f2a93b" stroke-width="3" fill="none" marker-end="url(#a)"/>
+    <rect x="995" y="188" width="200" height="44" rx="8" fill="#16a34a"/>
+    <text x="1095" y="216" text-anchor="middle" fill="#f5f7fa">consumer-b</text>
+    <path d="M840,346 C910,346 915,280 990,280" stroke="#f2a93b" stroke-width="3" fill="none" marker-end="url(#a)"/>
+    <rect x="995" y="258" width="200" height="44" rx="8" fill="#16a34a"/>
+    <text x="1095" y="286" text-anchor="middle" fill="#f5f7fa">consumer-b2</text>
+    <path d="M840,350 C910,350 915,350 990,350" stroke="#4b5563" stroke-width="2" fill="none" stroke-dasharray="6 6" marker-end="url(#g)"/>
+    <rect x="995" y="328" width="200" height="44" rx="8" fill="none" stroke="#4b5563" stroke-width="2"/>
+    <text x="1095" y="356" text-anchor="middle" fill="#6b7685">audit</text>
+    <path d="M840,354 C910,354 915,420 990,420" stroke="#4b5563" stroke-width="2" fill="none" stroke-dasharray="6 6" marker-end="url(#g)"/>
+    <rect x="995" y="398" width="200" height="44" rx="8" fill="none" stroke="#4b5563" stroke-width="2"/>
+    <text x="1095" y="426" text-anchor="middle" fill="#6b7685">consumer-a</text>
+    <path d="M840,358 C910,358 915,490 990,490" stroke="#4b5563" stroke-width="2" fill="none" stroke-dasharray="6 6" marker-end="url(#g)"/>
+    <rect x="995" y="468" width="200" height="44" rx="8" fill="none" stroke="#4b5563" stroke-width="2"/>
+    <text x="1095" y="496" text-anchor="middle" fill="#6b7685">consumer-a2</text>
+    <path d="M840,362 C910,362 915,560 990,560" stroke="#4b5563" stroke-width="2" fill="none" stroke-dasharray="6 6" marker-end="url(#g)"/>
+    <rect x="995" y="538" width="200" height="44" rx="8" fill="none" stroke="#4b5563" stroke-width="2"/>
+    <text x="1095" y="566" text-anchor="middle" fill="#6b7685">reader</text>
+  </g>
+  <text x="1195" y="92" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial" font-size="20" fill="#8b98a8">7 depend on it. 3 need a plan.</text>
+</svg>

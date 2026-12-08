@@ -28,5 +28,4 @@ linters:
       - linters: [errcheck]
         text: "fmt.Fprint"
     paths:
-      - spike
       - vendor

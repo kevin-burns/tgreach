@@ -55,7 +55,7 @@ repos:
       # Go SAST. G304/G703 excluded, with the reason, in .golangci.yml; keep the three in sync.
       - id: gosec
         name: gosec (Go SAST)
-        entry: go run github.com/securego/gosec/v2/cmd/gosec@latest -quiet -exclude=G304,G703 -exclude-dir=spike ./...
+        entry: go run github.com/securego/gosec/v2/cmd/gosec@latest -quiet -exclude=G304,G703 ./...
         language: system
         types: [go]
         pass_filenames: false
@@ -77,4 +77,3 @@ repos:
         entry: shellcheck
         language: system
         types: [shell]
-        exclude: ^spike/   # private lab scripts, never exported

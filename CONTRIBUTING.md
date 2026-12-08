@@ -7,9 +7,9 @@ For code:
 
 - `go vet ./...` and `go test ./...` must pass.
 - Every rule that keeps tgreach sound has a negative control in `scripts/mutate-*.sh`: the
-  script breaks the rule on purpose and a test must go red. A new rule comes with its control;
-  run the scripts before opening a pull request (`for s in scripts/mutate-*.sh; do $s; done`).
+  script breaks the rule on purpose and a test must go red. A new rule comes with its control.
+  Run the scripts before opening a pull request (`for s in scripts/mutate-*.sh; do $s; done`).
 - Fixtures under `internal/*/testdata` must be valid for the Terragrunt version the README
   names. When a construct is new, render the fixture with `terragrunt render` first.
-- When in doubt, keep the unit. tgreach may select too much; it must never leave out a unit
+- When in doubt, keep the unit. tgreach may select too much. It must never leave out a unit
   it cannot show is unaffected.

@@ -1,13 +1,13 @@
 # tgreach
 
-tgreach reads a Terragrunt live tree and answers one question before you apply a change:
+tgreach reads a Terragrunt live tree. Before you apply a change, it answers one question:
 **which other units does this change actually affect, and which can you skip?**
 
 Terragrunt already knows which units depend on which. When you change one unit,
 `terragrunt find --filter '...network/vpc'` selects every unit that depends on it, however the
 dependency is used. tgreach goes one level further. It reads the HCL of every unit and
-module, follows each dependency output to the inputs and resources that use it, and combines
-that with the changed unit's plan. A dependent that only reads outputs the plan does not change
+module, and follows each dependency output to the inputs and resources that use it. Then it
+combines that graph with the changed unit's plan. A dependent that only reads outputs the plan does not change
 does not need to be planned.
 
 Status: **v0.1.0, the first public release.** The commands below work and are tested against
@@ -99,25 +99,42 @@ tgreach blast --live . --since main --filters  # filters file, e.g. for a CI che
 ```
 
 `blast` needs no cloud access. It compares the configuration at two revisions and seeds the
-blocks whose content changed. Comments and formatting are ignored. A block's content includes
-the files it reads: editing only a `policy.json` read with `file()`, a template, a YAML file a
-Terragrunt local decodes, or a file several `read_terragrunt_config` calls deep seeds the block
-that reads it. A path is worked out from `path.module`, the module's locals, and in a child
-module the arguments its call passes or the variable's default; a conditional
-(`var.env == "prod" ? "a.json" : "b.json"`) reads both files. When the path is known only up
-to a directory (`"${path.module}/policies/${var.name}.json"`), any file under that directory
-counts; when it is not known at all (a root module variable, which tfvars or `TF_VAR_` may set,
-or a module output), any file in the live tree that is not configuration counts. Such a block
-is seeded more often than needed, never missed. Files a provider reads by itself count the same
-way, for a fixed list of attributes: `archive_file` `source_dir` and `source_file`, a
-`local_file` data source's `filename`, a Lambda function or layer `filename`, an S3, GCS or
-Azure blob object `source`, and a `helm_release` `chart` that is not from a repository. An edit
-to Lambda code alone seeds the `archive_file` that zips it. A file a resource writes
-(`archive_file` `output_path`) does not count where it is read: that resource carries the
-change. It then follows references
-to every resource the change can reach, in any unit. Because it has no plan, it assumes every
-output of a changed resource may change, so it selects more than `affected` does. It applies
-the same soundness floor. With no configuration change, `--filters` writes nothing and exits 3.
+blocks whose content changed. It ignores comments and formatting.
+
+A block's content includes the files it reads. An edit to only one of these files seeds the
+block that reads it:
+
+- a `policy.json` read with `file()`, or a template
+- a YAML file that a Terragrunt local decodes
+- a file several `read_terragrunt_config` calls deep
+
+tgreach works out each path from `path.module` and the module's locals. In a child module,
+it also uses the arguments of the module call, or the variable's default. A conditional
+(`var.env == "prod" ? "a.json" : "b.json"`) reads both files. Some paths are only partly known:
+
+- Known up to a directory (`"${path.module}/policies/${var.name}.json"`): any file under that
+  directory counts.
+- Not known at all: any file in the live tree that is not configuration counts. Examples are
+  a root module variable (tfvars or `TF_VAR_` may set it) and a module output.
+
+Such a block is seeded more often than needed, but never missed.
+
+Files a provider reads by itself count in the same way, for a fixed list of attributes:
+
+- `archive_file` `source_dir` and `source_file`
+- a `local_file` data source's `filename`
+- a Lambda function or layer `filename`
+- an S3, GCS or Azure blob object `source`
+- a `helm_release` `chart` that is not from a repository
+
+An edit to Lambda code alone seeds the `archive_file` that zips it. A file that a resource
+writes (`archive_file` `output_path`) does not count where it is read. The resource that writes
+it carries the change.
+
+From the seeds, `blast` follows references to every resource the change can reach, in any unit.
+It has no plan, so it assumes that every output of a changed resource may change. For that
+reason it selects more than `affected` does. It applies the same soundness floor. With no
+configuration change, `--filters` writes nothing and exits 3.
 
 ### In a pull request: `--markdown`
 
@@ -129,13 +146,18 @@ and nothing unreadable, the comment says so in one line. A long result is cut to
 comment limit, and the comment says how many lines it left out.
 
 Under the count, the comment compares the result with the dependency graph: "Of the 7 units
-that depend on the change, tgreach leaves out 4 (...)". Those are the units a run by the
-dependency graph alone would also plan. This is the gap between "I changed one thing" and a
-`run --all` that plans everything downstream. With `--exit-code`, a job can branch on the result
-without reading it: 0 nothing downstream, 4 units downstream, 5 some cannot be ruled out or read.
+that depend on the change, tgreach leaves out 4 (...)". A run by the dependency graph alone
+would also plan those units. This is the gap between "I changed one thing" and a `run --all`
+that plans everything downstream.
+
+With `--exit-code`, a job can branch on the result without reading it:
+
+- 0: nothing downstream
+- 4: units downstream
+- 5: some units cannot be ruled out or read
 
 The comment starts with `<!-- tgreach -->`, so a workflow can update its earlier comment
-instead of adding one per push. tgreach only prints; posting is the workflow's job, so the
+instead of adding one per push. tgreach only prints. The workflow posts the comment, so the
 tool needs no token. A GitHub Actions step, using `blast` (no cloud access needed):
 
 ```yaml
@@ -165,9 +187,9 @@ steps:
 Where CI already plans the changed unit, `affected --plan plan.json --markdown` gives the
 narrower comment. If tgreach itself fails, the step above fails before posting and the
 earlier comment stays up, describing an older push.
-[examples/github-pr-comment.yml](examples/github-pr-comment.yml) is a complete workflow that
-downloads a release, folds several trees into one comment, writes any error into the comment
-and fails the job afterwards. It ran on a real pull request in the test estate. Example
+[examples/github-pr-comment.yml](examples/github-pr-comment.yml) is a complete workflow. It
+downloads a release and folds several trees into one comment. It writes any error into the
+comment and fails the job afterwards. It ran on a real pull request in the test estate. Example
 comments: [docs/pr-comment-examples.md](docs/pr-comment-examples.md).
 
 ### Inspect what was read: `stats`
@@ -180,15 +202,22 @@ Counts units, nodes and edges, and lists every unit or file it could not read, w
 Run it once on a new repository: anything listed there is treated conservatively (see below).
 
 It also lists configuration that tgreach can read but Terragrunt rejects, with the file and
-line (`TERRAGRUNT WOULD REJECT`): a local that reads a dependency, two `locals` blocks in one
-file, `generate` without `if_exists`, `include.X.dependency`, `values` outside a stack,
-`get_env` with no default for a variable unset where tgreach runs, and a dependency
-`config_path` that does not exist. Each was checked against Terragrunt 1.2.3. Selection does
+line (`TERRAGRUNT WOULD REJECT`):
+
+- a local that reads a dependency
+- two `locals` blocks in one file
+- `generate` without `if_exists`
+- `include.X.dependency`
+- `values` outside a stack
+- `get_env` with no default, for a variable that is not set where tgreach runs
+- a dependency `config_path` that does not exist
+
+Each was checked against Terragrunt 1.2.3. Selection does
 not change: Terragrunt cannot run such a unit, so no change reaches infrastructure through it.
 
 Remote module sources (`git::...`) are read from a local clone with
 `--source-map github.com/acme/modules=/path/to/clone` (repeatable). Any spelling of the
-repository matches (`https://`, `git@github.com:acme/modules.git`, `ssh://`); GitHub names
+repository matches (`https://`, `git@github.com:acme/modules.git`, `ssh://`). GitHub names
 match in any letter case. Modules installed by
 `terraform init` are found through `.terraform/modules/modules.json`.
 
@@ -218,9 +247,9 @@ reason printed, when:
 | unreadable | the unit's configuration could not be read. If its `dependency` blocks still could (only its module or source failed), it is kept only when something it depends on is selected. Otherwise it is kept for every change. |
 | depends on X, which is kept | whatever a kept unit will do is unknown, so its dependents are kept too. |
 
-Configuration tgreach does not parse is widened, never ignored. A local module source
-that does not exist, and a module's `.tf.json` or `.tofu` files, each become one opaque node
-that reaches everything in that module, and `stats` lists them. A value that enters a unit
+Configuration tgreach does not parse is widened, never ignored. Two cases become one
+opaque node each: a local module source that does not exist, and a module's `.tf.json` or
+`.tofu` files. That node reaches everything in its module, and `stats` lists it. A value that enters a unit
 outside `inputs` (`extra_arguments` env vars, `-var`, generated `.tfvars`) is treated as
 reaching every root variable of the unit. Precision is traded away, never correctness.
 
@@ -235,7 +264,7 @@ Every report ends with an advisory line, because these are real gaps:
 - **External code.** `run_cmd`, hooks, provisioners and `external` data sources are not run.
 - **Anything that is not a code change.** Drift, provider upgrades and changes made in the
   console. tgreach never reads state.
-- **Changes spanning several units.** `affected` takes one unit's plan; plan each changed unit,
+- **Changes spanning several units.** `affected` takes one unit's plan. Plan each changed unit,
   or use `blast` for the whole diff.
 
 It is advisory. You still run the plans it selects.
@@ -250,10 +279,10 @@ How tgreach is tested, with the numbers as of 2026-12-08.
   terraform-aws-modules: 3,933,447 pairs, 0 misses. Builds with one edge type deliberately
   removed are caught (5 of 5).
 - **Against Terragrunt's own rendering** (`terragrunt render`): change each dependency's mock
-  outputs and diff the whole render; every change must be predicted. 0 silent misses on 7
+  outputs and diff the whole render. tgreach must predict every change. 0 silent misses on 7
   corpora, including three written blind by an independent agent. An expanded dependency
   (`expansion { for_each }`) is perturbed one instance at a time, with the instances read off
-  Terragrunt's own render; two deliberately broken readers are caught.
+  Terragrunt's own render. Two deliberately broken readers are caught.
 - **Against Terragrunt's dependency graph** (`terragrunt find --dependencies`): with every
   output of a unit changed, every unit that depends on it must be selected or kept. 0 misses on
   the public tasking-manager repository (26 units, every remote source unmapped), the lab, and
@@ -264,10 +293,10 @@ How tgreach is tested, with the numbers as of 2026-12-08.
 - **On real infrastructure** (the test estate, 17 one-resource units on AWS): each change is a git
   commit. tgreach predicts, only the predicted units are applied, then every unit it left
   out is planned. A left-out unit with a pending change or a failing plan is a miss.
-  30 changes, **0 misses**. Fifteen were chosen by tgreach's authors and lean towards
-  renames that replace a resource. Fifteen more were chosen blind by a separate agent that saw
-  only the estate, asked for what a small platform team would plausibly change over a few
-  weeks: tags, encryption, retention, new outputs, IAM and policy edits, one rename.
+  30 changes, **0 misses**. tgreach's authors chose fifteen, and these lean towards
+  renames that replace a resource. A separate agent chose fifteen more blind. It saw only the
+  estate. Its brief: what would a small platform team plausibly change over a few weeks? It
+  chose tags, encryption, retention, new outputs, IAM and policy edits, and one rename.
 
   | changes | dependents Terragrunt would plan | selected | median per change |
   |---|---|---|---|
@@ -275,37 +304,42 @@ How tgreach is tested, with the numbers as of 2026-12-08.
   | blind 15 | 32 | 4 (12.5%) | 0.17 |
   | all 30 | 78 | 17 (22%) | 0.33 |
 
-  A replacement changes the output every dependent reads, so tgreach selects them all;
-  settings, tags and new outputs usually change no consumed output, so it selects few or none.
+  A replacement changes the output that every dependent reads, so tgreach selects them
+  all. Settings, tags and new outputs usually change no consumed output, so it selects few or
+  none.
 - **Against cheaper selections** (a second estate, 8 units built with dependencies declared
   in `_envcommon` includes and through `read_terragrunt_config`, units with several
   resources): 8 changes, 0 misses. tgreach selected 10 units where 7 changed. Terragrunt's
   own selection took 44 and missed one, because its DAG does not include a
-  `read_terragrunt_config` dependency. Selecting "every dependent that reads a changed
-  output, and all below it" from the merged configuration took 13 and missed the same unit;
-  following `read_terragrunt_config` too, 14 and none. On the first estate, one resource per
+  `read_terragrunt_config` dependency. A cheaper selection, "every dependent that reads a
+  changed output, and all below it" from the merged configuration, took 13. It missed the same
+  unit. With `read_terragrunt_config` followed too, it took 14 and missed none. On the first estate, one resource per
   unit and plain `dependency.x.outputs.y` references, that cheaper selection matches
   tgreach exactly: there, a short script would do.
-- **Plain Terraform** (the same 17 resources as one root module on AWS): six edits, each
-  blasted from the git diff and compared with Terraform's own plan. Every resource the plan changed was in the blast: 0 misses,
-  including updates Terraform schedules only because a `depends_on` defers a data read.
-  Without a plan, blast assumes a changed resource changes all its outputs, so it is larger
-  than the plan: a VPC tag edit reaches 12 of 17 resources where the plan changes 2; a
-  module-local edit (a rule's description) reaches exactly the 1 the plan changes.
-- **Negative controls**: the test suites are run against deliberately broken builds, and every
-  break must turn a test red (164 of 164: the HCL reader, the Terragrunt reader, file reads in
-  change detection, the soundness floor and the PR comment).
+- **Plain Terraform** (the same 17 resources as one root module on AWS): six edits. Each was
+  blasted from the git diff and compared with Terraform's own plan. Every resource the plan
+  changed was in the blast: 0 misses. That includes updates Terraform schedules only because a
+  `depends_on` defers a data read.
+  Without a plan, blast assumes that a changed resource changes all its outputs, so it is
+  larger than the plan. A VPC tag edit reaches 12 of 17 resources, and the plan changes 2. A
+  module-local edit (a rule's description) reaches exactly the 1 resource the plan changes.
+- **Negative controls**: each control breaks one rule on purpose, and a test must go red. 164
+  of 164 do. They cover the HCL reader, the Terragrunt reader, file reads in change detection,
+  the soundness floor and the PR comment.
 
-What this means for you: tgreach saves the most on in-place edits (a tag, a setting, a
-module change that alters no output), most of all on units many others depend on, which is
-where Terragrunt plans the most for the least reason. On a change that replaces a resource,
-expect it to confirm Terragrunt's selection rather than shrink it; the value there is the
-reasons it prints and the units it keeps that a by-hand selection would miss. A unit coupled
-only by name (kept by the floor) is planned on every change upstream of it.
+What this means for you:
 
-First contact with unfamiliar repositories: on four public Terragrunt estates (126 units),
-tgreach read 79 of 126 units at first contact, and 125 of 126 after two reader fixes (the
-one left fails in Terragrunt too). Not yet shown: how large the saving is on a real team's
+- tgreach saves the most on in-place edits: a tag, a setting, a module change that alters
+  no output. It saves most of all on units that many others depend on. There, Terragrunt plans
+  the most for the least reason.
+- On a change that replaces a resource, expect it to confirm Terragrunt's selection, not shrink
+  it. The value there is the reasons it prints, and the units it keeps that a by-hand selection
+  would miss.
+- A unit coupled only by name (kept by the floor) is planned on every change upstream of it.
+
+First contact with unfamiliar repositories: four public Terragrunt estates have 126 units.
+tgreach read 79 of them at first contact, and 125 after two reader fixes. The one left
+fails in Terragrunt too. Not yet shown: how large the saving is on a real team's
 change history. Your estate is the missing evidence.
 
 ## Commands
@@ -336,13 +370,13 @@ predlog.py judge LIVE log.jsonl ID                 # plans every left-out depend
 predlog.py report log.jsonl
 ```
 
-It never applies anything itself; its plans run with `-lock=false`. Use it only on estates
+It never applies anything itself. Its plans run with `-lock=false`. Use it only on estates
 whose state you are allowed to plan.
 
 ## Prior art
 
 The seed, blast and cone vocabulary comes from Stategraph's published description of its
-approach; tgreach was built from that description only.
+approach. tgreach was built from that description only.
 
 ## Feedback
 

@@ -20,7 +20,7 @@
   </text>
   <text x="72" y="580" font-family="Menlo" font-size="22" fill="#f2a93b">brew install kevin-burns/tap/tgreach</text>
 
-  <!-- right: one change, seven dependents, three reached (gs-testbed/deep, queue rename) -->
+  <!-- right: one change, seven dependents, three reached (the test estate, a queue rename) -->
   <g font-family="Menlo" font-size="17">
     <rect x="690" y="323" width="150" height="54" rx="10" fill="#f2a93b"/>
     <text x="765" y="356" text-anchor="middle" fill="#0e141b" font-weight="bold">platform</text>

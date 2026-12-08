@@ -410,7 +410,34 @@ predlog.py report log.jsonl
 It never applies anything itself. Its plans run with `-lock=false`. Use it only on estates
 whose state you are allowed to plan.
 
-## Prior art
+## Prior art and where tgreach fits
+
+Checked between 2026-11-24 and 2026-12-08 against each project's own documentation or README.
+Tell us if one has moved on.
+
+| Tool | What it does | What tgreach adds |
+|---|---|---|
+| Terragrunt `find`, `--filter`, Git filters | Selects whole units by dependency or by changed files | Selection by the output a dependent reads. It also follows `read_terragrunt_config` dependencies, and files read with `file()` and similar functions in `inputs`, `generate` and hooks. Terragrunt 1.2.4 warns that its filters do not track those files. |
+| Terramate change detection | Selects changed stacks, and widens to their dependencies or dependents | Selection below the stack: a dependent that reads no changed output is left out, with the reason. |
+| Stategraph | A hosted product. It computes a sub-unit blast radius from state held in its own database. | The same question, answered locally from configuration. Nothing leaves the repository. |
+| Overmind CLI | Runs a Terraform plan and shows its blast radius in Overmind's app, from the live cloud | It starts from the HCL and the Terragrunt unit graph, before any plan. |
+| Atlantis, Terragrunt Scale, Spacelift and similar | Plan on pull request, apply on merge | tgreach decides which units to plan. It complements these tools and does not replace them. |
+| `terraform graph`, `-target` | The resource graph of one configuration, and manual targeting | Edges across Terragrunt units, and a selection with a reason for each unit. |
+| Steampipe Terraform plugin | SQL over Terraform code, state and plan files | Reachability and selection. It has no SQL. |
+| Rover, Inframap, terraviz.dev | Draw one configuration, state or plan | A decision about what to plan, not a picture. |
+
+The closest open request is
+[Terragrunt issue #7064](https://github.com/gruntwork-io/terragrunt/issues/7064): list the
+outputs each unit consumes. If Terragrunt adds that, units with plain
+`dependency.x.outputs.y` references get easier. Includes, `_envcommon`,
+`read_terragrunt_config` and files read from disk still need a reader that follows them.
+
+The method is change impact analysis over a dependency graph, close to program slicing:
+
+- Mark Weiser, "Program Slicing", Proceedings of the 5th International Conference on Software
+  Engineering (ICSE), 1981, pp. 439-449.
+- Shawn A. Bohner and Robert S. Arnold (eds.), *Software Change Impact Analysis*, IEEE Computer
+  Society Press, 1996.
 
 The seed, blast and cone vocabulary comes from Stategraph's published description of its
 approach. tgreach was built from that description only.

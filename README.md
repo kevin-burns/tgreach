@@ -56,6 +56,11 @@ go install github.com/kevin-burns/tgreach/cmd/tgreach@latest
 tgreach version
 ```
 
+The release binaries are not signed. On macOS, a binary downloaded with a browser is
+quarantined. Remove the quarantine flag before the first run:
+`xattr -d com.apple.quarantine tgreach-darwin-arm64`. Check a download against `SHA256SUMS`
+on the release page.
+
 `affected` needs a plan from Terraform or OpenTofu. `--filters` output is for Terragrunt 1.x
 `run --all --filters-file`. Tested with Terraform 1.15.8 and Terragrunt 1.2.3.
 

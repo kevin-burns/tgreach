@@ -9,20 +9,25 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+          # The newest patch release, not the runner image's: govulncheck reports stdlib
+          # advisories that only a newer patch fixes.
+          check-latest: true
       - run: go vet ./...
-      - run: go test ./...
+      - run: go test -race ./...
+
   # Every negative control breaks one rule on purpose; a test must go red for each.
   controls:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+          check-latest: true
       - name: Negative controls
         run: |
           fail=0
@@ -30,6 +35,31 @@ jobs:
             echo "== $s"
             out=$("$s" 2>&1) || fail=1
             echo "$out"
-            echo "$out" | grep -qE 'STILL GREEN|ANCHOR MISSING|BASELINE RED' && fail=1
+            grep -qE 'STILL GREEN|ANCHOR MISSING|BASELINE RED' <<< "$out" && fail=1
           done
           exit $fail
+
+  # The same checks as the pre-commit hooks (.pre-commit-config.yaml).
+  lint-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0               # gitleaks scans the whole history
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15.0             # same as the pre-commit hook; bump both together
+      - name: gosec (Go SAST)
+        # G304/G703 excluded with the reason in .golangci.yml; keep the three in sync.
+        run: go run github.com/securego/gosec/v2/cmd/gosec@latest -quiet -exclude=G304,G703 ./...
+      - name: govulncheck (known CVEs)
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      - name: gitleaks (secrets, whole history)
+        run: go run github.com/zricethezav/gitleaks/v8@v8.30.1 git . --no-banner --redact
+      - name: actionlint (workflows, with shellcheck on run blocks)
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@latest

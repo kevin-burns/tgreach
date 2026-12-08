@@ -3,8 +3,8 @@ package hclread
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"io/fs"
-	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -14,6 +14,8 @@ import (
 	"github.com/zclconf/go-cty/cty"
 	"github.com/zclconf/go-cty/cty/function"
 	"github.com/zclconf/go-cty/cty/function/stdlib"
+
+	"github.com/kevin-burns/tgreach/internal/fsread"
 )
 
 // fileFuncs read a file (or, for fileset, list a directory) named by their first argument.
@@ -46,7 +48,7 @@ func (l *loader) withReads(h string, s *pathScope, node hclsyntax.Node, typ stri
 	if body, ok := node.(*hclsyntax.Body); ok {
 		parts = append(parts, l.providerReads(s, body, typ)...)
 	}
-	hclsyntax.VisitAll(node, func(n hclsyntax.Node) hcl.Diagnostics {
+	_ = hclsyntax.VisitAll(node, func(n hclsyntax.Node) hcl.Diagnostics {
 		c, ok := n.(*hclsyntax.FunctionCallExpr)
 		if !ok || !fileFuncs[c.Name] || len(c.Args) == 0 {
 			return nil
@@ -275,12 +277,14 @@ func (l *loader) key(p string) string {
 }
 
 func (l *loader) fileEntry(p string) string {
-	b, err := os.ReadFile(p)
-	if err != nil {
+	sum, err := fsread.Hash(p)
+	switch {
+	case errors.Is(err, fsread.ErrNotRegular):
+		return l.key(p) + "=not-a-regular-file" // a device or FIFO: never read, it could block
+	case err != nil:
 		return l.key(p) + "=absent" // fileexists and try(file(...)) read absence as a value
 	}
-	sum := sha256.Sum256(b)
-	return l.key(p) + "=" + hex.EncodeToString(sum[:])
+	return l.key(p) + "=" + sum
 }
 
 func (l *loader) dirHash(dir string) string { return l.walkHash(dir, false) }

@@ -12,6 +12,8 @@ import (
 	"github.com/zclconf/go-cty/cty"
 	"github.com/zclconf/go-cty/cty/function"
 	"github.com/zclconf/go-cty/cty/function/stdlib"
+
+	"github.com/kevin-burns/tgreach/internal/fsread"
 )
 
 // Static evaluation of the Terragrunt expressions that decide WHERE things are: include paths,
@@ -221,7 +223,7 @@ func (s evalScope) ctxWith(extra map[string]cty.Value) *hcl.EvalContext {
 				case 2:
 					return "", fmt.Errorf("file(%q): ambiguous, exists under %s and %s", name, s.fileDir, s.unitDir)
 				}
-				b, err := os.ReadFile(s.fs.real(found[0]))
+				b, err := fsread.Read(s.fs.real(found[0]), fsread.MaxConfig)
 				return string(b), err
 			}, p("path")),
 			"dirname":    str(func(a []cty.Value) (string, error) { return filepath.Dir(a[0].AsString()), nil }, p("path")),
@@ -361,14 +363,14 @@ func (s evalScope) evalWithPlaceholders(expr hclsyntax.Expression) (string, []hc
 	// (seen on first contact with a public estate). run_cmd and sops_decrypt_file stay unknown:
 	// their output can be arbitrary text, so the unit stays unreadable.
 	external := map[string]bool{}
-	hclsyntax.VisitAll(expr, func(n hclsyntax.Node) hcl.Diagnostics {
+	_ = hclsyntax.VisitAll(expr, func(n hclsyntax.Node) hcl.Diagnostics {
 		if c, ok := n.(*hclsyntax.FunctionCallExpr); ok && placeholderFuncs[c.Name] {
 			external[c.Name] = true
 		}
 		return nil
 	})
 	var unsafe error
-	hclsyntax.VisitAll(expr, func(n hclsyntax.Node) hcl.Diagnostics {
+	_ = hclsyntax.VisitAll(expr, func(n hclsyntax.Node) hcl.Diagnostics {
 		var sub hclsyntax.Expression
 		switch e := n.(type) {
 		case *hclsyntax.ConditionalExpr:
@@ -385,7 +387,7 @@ func (s evalScope) evalWithPlaceholders(expr hclsyntax.Expression) (string, []hc
 			sub = e
 		}
 		if sub != nil && unsafe == nil {
-			hclsyntax.VisitAll(sub, func(m hclsyntax.Node) hcl.Diagnostics {
+			_ = hclsyntax.VisitAll(sub, func(m hclsyntax.Node) hcl.Diagnostics {
 				if c, ok := m.(*hclsyntax.FunctionCallExpr); ok && external[c.Name] && unsafe == nil {
 					unsafe = fmt.Errorf("%s:%d: %s() decides the structure", sub.Range().Filename, sub.Range().Start.Line, c.Name)
 				}
@@ -496,7 +498,7 @@ func toCty(v any) cty.Value {
 func (s evalScope) evalValues(exprs map[string]hclsyntax.Expression) cty.Value {
 	if e, ok := exprs["*"]; ok {
 		v, d := e.Value(s.ctx())
-		if d.HasErrors() || !v.IsKnown() || !(v.Type().IsObjectType() || v.Type().IsMapType()) {
+		if d.HasErrors() || !v.IsKnown() || (!v.Type().IsObjectType() && !v.Type().IsMapType()) {
 			return cty.DynamicVal
 		}
 		return v

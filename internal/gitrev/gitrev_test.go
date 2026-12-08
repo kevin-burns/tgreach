@@ -55,3 +55,23 @@ func TestCheckoutUnknownRevisionFails(t *testing.T) {
 		t.Fatal("expected an error for an unknown revision")
 	}
 }
+
+// A revision is user input (--since, --until) that reaches git's command line. One that looks
+// like an option must be refused, never passed on: `git archive --output=F` writes a file.
+func TestCheckoutRefusesOptionLikeRevisions(t *testing.T) {
+	repo := t.TempDir()
+	git(t, repo, "init", "-q")
+	os.WriteFile(filepath.Join(repo, "main.tf"), []byte("# v1\n"), 0o644)
+	git(t, repo, "add", ".")
+	git(t, repo, "commit", "-qm", "v1")
+	out := filepath.Join(t.TempDir(), "written.tar")
+	for _, rev := range []string{"--output=" + out, "-o" + out, "--remote=x"} {
+		if dir, cleanup, err := Checkout(repo, rev); err == nil {
+			cleanup()
+			t.Errorf("Checkout(%q) accepted an option as a revision (dir %s)", rev, dir)
+		}
+	}
+	if _, err := os.Stat(out); err == nil {
+		t.Errorf("an option-like revision made git write %s", out)
+	}
+}

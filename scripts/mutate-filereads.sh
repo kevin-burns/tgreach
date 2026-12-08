@@ -5,8 +5,11 @@
 set -u
 cd "$(dirname "$0")/.." || exit 2
 FILES="internal/hclread/filereads.go internal/hclread/hclread.go internal/tgread/filereads.go internal/tgread/tgread.go"
-for f in $FILES; do cp $f /tmp/gs-$(echo $f | tr / _).bak; done
-restore() { for f in $FILES; do cp /tmp/gs-$(echo $f | tr / _).bak $f; done; }
+# $FILES is a space-separated list of paths without spaces: word splitting is intended.
+# shellcheck disable=SC2086
+for f in $FILES; do cp "$f" "/tmp/gs-$(echo "$f" | tr / _).bak"; done
+# shellcheck disable=SC2086
+restore() { for f in $FILES; do cp "/tmp/gs-$(echo "$f" | tr / _).bak" "$f"; done; }
 trap restore EXIT
 fail=0
 go test -timeout 120s ./internal/hclread ./internal/tgread >/dev/null 2>&1 || { echo "BASELINE RED: fix the tests before running controls"; exit 2; }

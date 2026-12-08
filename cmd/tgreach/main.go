@@ -30,6 +30,8 @@ import (
 	"github.com/kevin-burns/tgreach/internal/hclread"
 	"github.com/kevin-burns/tgreach/internal/planread"
 	"github.com/kevin-burns/tgreach/internal/tgread"
+
+	"github.com/kevin-burns/tgreach/internal/fsread"
 )
 
 type seeds []string
@@ -214,7 +216,7 @@ func run() {
 			}
 			sort.Strings(outs)
 		} else {
-			b, err := os.ReadFile(*planFlag)
+			b, err := fsread.Read(*planFlag, 1<<30) // a plan from `terraform show -json`; 1 GiB cap
 			if err != nil {
 				fmt.Fprintln(os.Stderr, "error:", err)
 				os.Exit(2)

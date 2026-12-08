@@ -1,0 +1,32 @@
+version: "2"
+
+linters:
+  enable:
+    - gosec
+    - errcheck
+    - govet
+    - staticcheck
+
+  settings:
+    gosec:
+      # Each exclusion was triaged, not silenced unread. Keep in sync with the gosec command
+      # in .pre-commit-config.yaml and .github/workflows/ci.yml.
+      excludes:
+        # G304/G703 (file path from a variable): reading the files the configuration names is
+        # what this tool does. Every read goes through internal/fsread, which accepts regular
+        # files only, caps what it parses and streams what it hashes (a FIFO or /dev/zero named
+        # by a pull request cannot block or exhaust memory: internal/hclread/hostile_test.go).
+        - G304
+        - G703
+
+  exclusions:
+    rules:
+      # Test setup: unchecked os.* returns and test fixtures are not security boundaries.
+      - linters: [errcheck, gosec]
+        path: _test\.go$
+      # Writing the report to stdout/stderr is the output path, not an error path.
+      - linters: [errcheck]
+        text: "fmt.Fprint"
+    paths:
+      - spike
+      - vendor

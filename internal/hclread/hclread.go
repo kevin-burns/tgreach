@@ -2,8 +2,8 @@
 // disk) with hashicorp/hcl/v2 and translates it into graph nodes and edges.
 //
 // It parses HCL itself instead of reading plan JSON, because plan JSON omits locals, dynamic
-// blocks, lifecycle (replace_triggered_by), moved/import/removed and provider wiring
-//. It needs no provider schema: every
+// blocks, lifecycle (replace_triggered_by), moved/import/removed and provider wiring.
+// It needs no provider schema: every
 // reference is collected syntactically from every expression in a block, nested blocks
 // included.
 //
@@ -27,6 +27,8 @@ import (
 	"github.com/zclconf/go-cty/cty"
 
 	"github.com/kevin-burns/tgreach/internal/graph"
+
+	"github.com/kevin-burns/tgreach/internal/fsread"
 )
 
 // Moved is a moved block: targeting To requires targeting From as well.
@@ -105,7 +107,7 @@ type loader struct {
 // writes: one entry per module call path with the directory it was installed to (relative
 // to the root module). No manifest means nothing was installed; that is not an error.
 func readManifest(root string) (map[string]string, error) {
-	src, err := os.ReadFile(filepath.Join(root, ".terraform", "modules", "modules.json"))
+	src, err := fsread.Read(filepath.Join(root, ".terraform", "modules", "modules.json"), fsread.MaxConfig)
 	if os.IsNotExist(err) {
 		return nil, nil
 	}
@@ -188,7 +190,7 @@ func parseDir(dir string, extra []Extra, srcs map[string][]byte) ([]*hclsyntax.B
 	}
 	sort.Strings(files)
 	for _, f := range files {
-		src, err := os.ReadFile(filepath.Join(dir, f))
+		src, err := fsread.Read(filepath.Join(dir, f), fsread.MaxConfig)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -392,7 +394,7 @@ func (l *loader) module(dir, module string, extra []Extra, call *callSite) error
 		// node that reaches everything in the module (child modules included). Sound, coarse.
 		h := sha256.New()
 		for _, f := range unread {
-			src, err := os.ReadFile(filepath.Join(dir, f))
+			src, err := fsread.Read(filepath.Join(dir, f), fsread.MaxConfig)
 			if err != nil {
 				return err
 			}

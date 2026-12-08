@@ -39,17 +39,24 @@ func Checkout(dir, rev string) (string, func(), error) {
 	if err != nil {
 		return "", nil, err
 	}
-	if _, err := run(top, "rev-parse", "--verify", "--quiet", rev+"^{commit}"); err != nil {
+	// rev is user input. It must never reach git as an option, and git archive gets only the
+	// commit it resolves to.
+	if strings.HasPrefix(rev, "-") {
 		return "", nil, fmt.Errorf("unknown revision %q", rev)
 	}
+	sha, err := run(top, "rev-parse", "--verify", "--quiet", "--end-of-options", rev+"^{commit}")
+	if err != nil {
+		return "", nil, fmt.Errorf("unknown revision %q", rev)
+	}
+	sha = strings.TrimSpace(sha)
 	tmp, err := os.MkdirTemp("", "tgreach-rev-")
 	if err != nil {
 		return "", nil, err
 	}
 	cleanup := func() { _ = os.RemoveAll(tmp) }
-	archive := exec.Command("git", "archive", "--format=tar", rev)
+	archive := exec.Command("git", "archive", "--format=tar", sha) // #nosec G204 -- a resolved commit hash, no shell
 	archive.Dir = top
-	untar := exec.Command("tar", "-x", "-C", tmp)
+	untar := exec.Command("tar", "-x", "-C", tmp) // #nosec G204 -- tmp is our own MkdirTemp directory
 	pipe, err := archive.StdoutPipe()
 	if err != nil {
 		cleanup()
@@ -94,9 +101,10 @@ func linkInstalled(from, to string) error {
 		if _, err := os.Lstat(dst); err == nil {
 			return filepath.SkipDir // tracked in git (unusual): keep the revision's copy
 		}
-		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		if err := os.MkdirAll(filepath.Dir(dst), 0o750); err != nil {
 			return err
 		}
+		// #nosec G122 -- p is in the user's own working tree and dst in our MkdirTemp directory
 		if err := os.Symlink(p, dst); err != nil {
 			return err
 		}
@@ -105,7 +113,7 @@ func linkInstalled(from, to string) error {
 }
 
 func run(dir string, args ...string) (string, error) {
-	cmd := exec.Command("git", args...)
+	cmd := exec.Command("git", args...) // #nosec G204 -- fixed git subcommands; user revisions are checked in Checkout
 	cmd.Dir = dir
 	out, err := cmd.Output()
 	if err != nil {

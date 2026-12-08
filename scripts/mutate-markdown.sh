@@ -16,6 +16,7 @@ mut() { # name anchor replacement
 mut "marker first"                 '	w.line(commentMarker)' '	_ = commentMarker'
 mut "unreadable warning"           '	if n := len(c.Unreadable); n > 0 {' '	if n := len(c.Unreadable); n < 0 {'
 mut "nothing downstream needs readable" '&& len(c.Unreadable) == 0 {' '{'
+# shellcheck disable=SC2016  # the anchor is Go source with a raw string, not shell
 mut "pipe escaped in cells"        'strings.ReplaceAll(oneLine(s), "|", `\|`)' 'oneLine(s)'
 mut "list stops at the budget"     '		if len(s)+1 > w.left-reserve {' '		if false {'
 mut "backtick in a code span"      '	if strings.Contains(s, "`") {' '	if false {'

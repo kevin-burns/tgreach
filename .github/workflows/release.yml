@@ -10,8 +10,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - run: go vet ./... && go test ./...
@@ -24,7 +24,7 @@ jobs:
               -ldflags "-s -w -X main.version=${GITHUB_REF_NAME}" \
               -o "dist/tgreach-$os-$arch$ext" ./cmd/tgreach
           done
-          cd dist && sha256sum * > SHA256SUMS
+          cd dist && sha256sum -- * > SHA256SUMS
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

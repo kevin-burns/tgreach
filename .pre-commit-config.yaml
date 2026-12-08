@@ -1,0 +1,80 @@
+# Run with `prek` (the Rust pre-commit runner used across these repos): `prek install`.
+# Shared by tgreach (private) and tgreach (public, exported from it); CI runs the same
+# checks (.github/workflows/ci.yml in tgreach). Binaries expected on PATH:
+#   brew install gitleaks golangci-lint actionlint shellcheck
+# gosec and govulncheck run through `go run`, so they need only Go.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: ['--maxkb=500']
+      - id: check-merge-conflict
+      # Fixtures under testdata are byte-exact inputs; the readers' hashes depend on them.
+      - id: trailing-whitespace
+        exclude: (^|/)testdata/
+      - id: end-of-file-fixer
+        exclude: (^|/)testdata/
+
+  # Secrets in the diff: ~160 token patterns that detect-private-key does not cover.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/golangci/golangci-lint
+    # Keep the same version as CI (golangci-lint-action in .github/workflows/ci.yml).
+    # The full-module hook, not the default --new-from-rev one: that lets findings in files
+    # already committed through.
+    rev: v2.15.0
+    hooks:
+      - id: golangci-lint-full
+
+  - repo: local
+    hooks:
+      - id: gofmt
+        name: gofmt
+        entry: bash -c 'out=$(gofmt -l "$@"); [ -z "$out" ] || { echo "$out"; exit 1; }' --
+        language: system
+        types: [go]
+      - id: go-vet-all
+        name: go vet (whole module)
+        entry: go vet ./...
+        language: system
+        types: [go]
+        pass_filenames: false
+      - id: go-test
+        name: go test
+        entry: go test ./...
+        language: system
+        types: [go]
+        pass_filenames: false
+      # Go SAST. G304/G703 excluded, with the reason, in .golangci.yml; keep the three in sync.
+      - id: gosec
+        name: gosec (Go SAST)
+        entry: go run github.com/securego/gosec/v2/cmd/gosec@latest -quiet -exclude=G304,G703 -exclude-dir=spike ./...
+        language: system
+        types: [go]
+        pass_filenames: false
+      # Known CVEs in dependencies and the standard library, on every commit that touches Go
+      # or the module files.
+      - id: govulncheck
+        name: govulncheck (known CVEs)
+        entry: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+        language: system
+        files: (\.go|go\.mod|go\.sum)$
+        pass_filenames: false
+      - id: actionlint
+        name: actionlint
+        entry: actionlint
+        language: system
+        files: ^(public/)?\.github/workflows/.*\.ya?ml$
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck
+        language: system
+        types: [shell]
+        exclude: ^spike/   # private lab scripts, never exported

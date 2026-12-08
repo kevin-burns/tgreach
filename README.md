@@ -47,7 +47,13 @@ name. This is the rule throughout: **a unit is dropped only when tgreach can sho
 
 ## Install
 
-Download a binary for Linux, macOS or Windows from the
+With Homebrew (macOS and Linux):
+
+```
+brew install kevin-burns/tap/tgreach
+```
+
+Or download a binary for Linux, macOS or Windows from the
 [releases page](https://github.com/kevin-burns/tgreach/releases), or install with Go
 (go.mod pins 1.27.4):
 
@@ -328,9 +334,9 @@ How tgreach is tested, with the numbers as of 2026-12-08.
   Without a plan, blast assumes that a changed resource changes all its outputs, so it is
   larger than the plan. A VPC tag edit reaches 12 of 17 resources, and the plan changes 2. A
   module-local edit (a rule's description) reaches exactly the 1 resource the plan changes.
-- **Negative controls**: each control breaks one rule on purpose, and a test must go red. 164
-  of 164 do. They cover the HCL reader, the Terragrunt reader, file reads in change detection,
-  the soundness floor and the PR comment.
+- **Negative controls**: each control breaks one rule on purpose, and a test must go red. 166
+  of 166 do. They cover the HCL and Terragrunt readers, file reads in change detection, the
+  soundness floor, the PR comment, and the device and FIFO guard.
 
 What this means for you:
 

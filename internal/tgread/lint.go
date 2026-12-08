@@ -59,7 +59,7 @@ func lintUnit(live string, u *unit) []Warning {
 				}
 			}
 		}
-		hclsyntax.VisitAll(f.body, func(n hclsyntax.Node) hcl.Diagnostics {
+		_ = hclsyntax.VisitAll(f.body, func(n hclsyntax.Node) hcl.Diagnostics {
 			switch e := n.(type) {
 			case *hclsyntax.ScopeTraversalExpr:
 				parts := traversalParts(e.Traversal)

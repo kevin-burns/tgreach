@@ -33,7 +33,7 @@ mut tgread.go "failure isolation"    'failed = append(failed, f)
 				return nil' 'return err'
 mut tgread.go "generate contents"    'u.extra = append(u.extra, hclread.Extra{Name: name, Src: []byte(contents)})' '_ = contents'
 mut tgread.go "generate unevaluable fails" 'return fmt.Errorf("generate %v: contents: %w", b.Labels, err)' 'continue'
-mut eval.go   "file()"               'b, err := os.ReadFile(s.fs.real(found[0]))' 'b, err := []byte(nil), error(nil)'
+mut eval.go   "file()"               'b, err := fsread.Read(s.fs.real(found[0]), fsread.MaxConfig)' 'b, err := []byte(nil), error(nil)'
 mut tgread.go "generate unknowns wired" 'w.refsInto(gen.expr, u.deps, targets, 0)' '_ = targets'
 mut eval.go   "placeholder structure guard" 'unsafe = fmt.Errorf("%s:%d: unknown %s decides the structure"' '_ = fmt.Errorf("%s:%d: unknown %s decides the structure"'
 mut tgread.go "values.* widening"    'froms = []graph.ID{all} // values was not an object literal' '_ = all'

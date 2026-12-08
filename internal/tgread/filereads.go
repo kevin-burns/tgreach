@@ -1,14 +1,14 @@
 package tgread
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
-	"os"
+	"errors"
 	"path/filepath"
 	"sort"
 
 	"github.com/hashicorp/hcl/v2"
 	"github.com/hashicorp/hcl/v2/hclsyntax"
+
+	"github.com/kevin-burns/tgreach/internal/fsread"
 )
 
 // fileFuncs read a file named by their first argument (Terraform and Terragrunt functions
@@ -43,7 +43,7 @@ func (s *sources) withReads(h string, scope evalScope, node hclsyntax.Node) stri
 func (s *sources) reads(scope evalScope, node hclsyntax.Node, depth int, seen map[string]bool) ([]string, bool) {
 	var out []string
 	ok := true
-	hclsyntax.VisitAll(node, func(n hclsyntax.Node) hcl.Diagnostics {
+	_ = hclsyntax.VisitAll(node, func(n hclsyntax.Node) hcl.Diagnostics {
 		c, isCall := n.(*hclsyntax.FunctionCallExpr)
 		if !isCall || !fileFuncs[c.Name] || len(c.Args) == 0 || !ok {
 			return nil
@@ -62,14 +62,18 @@ func (s *sources) reads(scope evalScope, node hclsyntax.Node, depth int, seen ma
 		// Keyed by the path relative to the unit: blast reads the old revision from a
 		// temporary directory, so absolute paths differ between the two sides.
 		key := relPath(scope.unitDir, p)
-		b, err := os.ReadFile(real)
-		if err != nil {
+		sum, err := fsread.Hash(real) // file(), templatefile(), ...: every byte is the value
+		switch {
+		case errors.Is(err, fsread.ErrNotRegular):
+			// A device, FIFO or directory: never read (it could block or never end).
+			out = append(out, key+"=not-a-regular-file")
+			return nil
+		case err != nil:
 			out = append(out, key+"=absent") // fileexists, try(file(...)): absence is a value too
 			return nil
 		}
 		if c.Name != "read_terragrunt_config" {
-			sum := sha256.Sum256(b) // file(), templatefile(), ...: every byte is the value
-			out = append(out, key+"="+hex.EncodeToString(sum[:]))
+			out = append(out, key+"="+sum)
 			return nil
 		}
 		// A configuration file: its HCL tokens, so a comment or formatting edit is no change.

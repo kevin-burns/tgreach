@@ -5,8 +5,8 @@
 // downstream unit's var.<input>.
 //
 // It reads terragrunt.hcl statically with hcl/v2, because `terragrunt render --json` resolves
-// inputs to values and loses which dependency output fed which input
-//. It does not run Terragrunt.
+// inputs to values and loses which dependency output fed which input.
+// It does not run Terragrunt.
 //
 // Paths (include, terraform.source, dependency config_path, read_terragrunt_config) are
 // evaluated statically (eval.go). Remote sources resolve through Options.SourceMap. Stack
@@ -34,6 +34,8 @@ import (
 
 	"github.com/kevin-burns/tgreach/internal/graph"
 	"github.com/kevin-burns/tgreach/internal/hclread"
+
+	"github.com/kevin-burns/tgreach/internal/fsread"
 )
 
 // Result describes what was loaded.
@@ -314,7 +316,7 @@ func discover(live string, opts Options) ([]*unit, []*stack, []Failure, error) {
 }
 
 func parse(path string) (*hclsyntax.Body, error) {
-	src, err := os.ReadFile(path)
+	src, err := fsread.Read(path, fsread.MaxConfig)
 	if err != nil {
 		return nil, err
 	}
@@ -528,7 +530,7 @@ func (u *unit) readFileBlocks(live string, f *file, tmpl string, siblings map[st
 				continue
 			}
 			v, d := a.Expr.Value(f.scope.ctx())
-			if d.HasErrors() || !v.IsWhollyKnown() || !(v.Type().IsListType() || v.Type().IsTupleType()) {
+			if d.HasErrors() || !v.IsWhollyKnown() || (!v.Type().IsListType() && !v.Type().IsTupleType()) {
 				return fmt.Errorf("dependencies.paths: not static")
 			}
 			for it := v.ElementIterator(); it.Next(); {
@@ -1082,7 +1084,7 @@ type sources struct{ files map[string][]byte }
 func (s *sources) hash(r hcl.Range) string {
 	b, ok := s.files[r.Filename]
 	if !ok {
-		b, _ = os.ReadFile(r.Filename) // missing -> empty -> "" (unknown, treated as changed)
+		b, _ = fsread.Read(r.Filename, fsread.MaxConfig) // missing -> empty -> "" (unknown, treated as changed)
 		s.files[r.Filename] = b
 	}
 	return hclread.HashRange(b, r)
@@ -1092,7 +1094,7 @@ func (s *sources) hash(r hcl.Range) string {
 func (s *sources) fileHash(path string) string {
 	b, ok := s.files[path]
 	if !ok {
-		b, _ = os.ReadFile(path)
+		b, _ = fsread.Read(path, fsread.MaxConfig)
 		s.files[path] = b
 	}
 	if len(b) == 0 {

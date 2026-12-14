@@ -1,0 +1,1194 @@
+{
+  "schema_version": 1,
+  "tgreach_version": "test",
+  "input": "live",
+  "level": "node",
+  "units": [
+    {
+      "name": "app",
+      "readable": true,
+      "source": "../..//live/app",
+      "source_dir": "app"
+    },
+    {
+      "name": "iam",
+      "readable": true,
+      "source": "../..//live/iam",
+      "source_dir": "iam"
+    },
+    {
+      "name": "network",
+      "readable": true,
+      "source": "../..//live/network",
+      "source_dir": "network"
+    }
+  ],
+  "unit_dependencies": [
+    {
+      "dependent": "app",
+      "dependency": "iam",
+      "ordering_only": false
+    },
+    {
+      "dependent": "app",
+      "dependency": "network",
+      "ordering_only": false
+    }
+  ],
+  "nodes": [
+    {
+      "id": "app:aws_instance.app",
+      "unit": "app",
+      "module": "",
+      "ref": "aws_instance.app",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "app/main.tf:18",
+      "type": "aws_instance",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "app:aws_launch_template.app",
+      "unit": "app",
+      "module": "",
+      "ref": "aws_launch_template.app",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "app/main.tf:13",
+      "type": "aws_launch_template",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "app:aws_s3_bucket.artifacts",
+      "unit": "app",
+      "module": "",
+      "ref": "aws_s3_bucket.artifacts",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "app/main.tf:29",
+      "type": "aws_s3_bucket",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "app:aws_s3_bucket.cache",
+      "unit": "app",
+      "module": "",
+      "ref": "aws_s3_bucket.cache",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "app/main.tf:30",
+      "type": "aws_s3_bucket",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "app:data.aws_ami.base",
+      "unit": "app",
+      "module": "",
+      "ref": "data.aws_ami.base",
+      "kind": "data",
+      "layer": "terraform",
+      "pos": "app/main.tf:5",
+      "type": "aws_ami",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "app:provider.aws",
+      "unit": "app",
+      "module": "",
+      "ref": "provider.aws",
+      "kind": "provider",
+      "layer": "terraform",
+      "pos": "app/(generated)/provider.tf:6"
+    },
+    {
+      "id": "app:terragrunt.dependency.iam",
+      "unit": "app",
+      "module": "terragrunt",
+      "ref": "dependency.iam",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "app/terragrunt.hcl:7"
+    },
+    {
+      "id": "app:terragrunt.dependency.network",
+      "unit": "app",
+      "module": "terragrunt",
+      "ref": "dependency.network",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "app/terragrunt.hcl:3"
+    },
+    {
+      "id": "app:terragrunt.other-channels",
+      "unit": "app",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "app"
+    },
+    {
+      "id": "app:terragrunt.terraform.source",
+      "unit": "app",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "app/terragrunt.hcl:2"
+    },
+    {
+      "id": "app:var.instance_profile",
+      "unit": "app",
+      "module": "",
+      "ref": "var.instance_profile",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "app/main.tf:3"
+    },
+    {
+      "id": "app:var.instance_type",
+      "unit": "app",
+      "module": "",
+      "ref": "var.instance_type",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "app/main.tf:4"
+    },
+    {
+      "id": "app:var.sg_id",
+      "unit": "app",
+      "module": "",
+      "ref": "var.sg_id",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "app/main.tf:2"
+    },
+    {
+      "id": "app:var.subnet_ids",
+      "unit": "app",
+      "module": "",
+      "ref": "var.subnet_ids",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "app/main.tf:1"
+    },
+    {
+      "id": "iam:aws_iam_instance_profile.app",
+      "unit": "iam",
+      "module": "",
+      "ref": "aws_iam_instance_profile.app",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "iam/main.tf:6",
+      "type": "aws_iam_instance_profile",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "iam:aws_iam_role.app",
+      "unit": "iam",
+      "module": "",
+      "ref": "aws_iam_role.app",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "iam/main.tf:2",
+      "type": "aws_iam_role",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "iam:aws_iam_role_policy.read",
+      "unit": "iam",
+      "module": "",
+      "ref": "aws_iam_role_policy.read",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "iam/main.tf:10",
+      "type": "aws_iam_role_policy",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "iam:output.instance_profile",
+      "unit": "iam",
+      "module": "",
+      "ref": "output.instance_profile",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "iam/main.tf:15"
+    },
+    {
+      "id": "iam:provider.aws",
+      "unit": "iam",
+      "module": "",
+      "ref": "provider.aws",
+      "kind": "provider",
+      "layer": "terraform",
+      "pos": "iam/(generated)/provider.tf:6"
+    },
+    {
+      "id": "iam:terragrunt.other-channels",
+      "unit": "iam",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "iam"
+    },
+    {
+      "id": "iam:terragrunt.terraform.source",
+      "unit": "iam",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "iam/terragrunt.hcl:2"
+    },
+    {
+      "id": "iam:var.app_name",
+      "unit": "iam",
+      "module": "",
+      "ref": "var.app_name",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "iam/main.tf:1"
+    },
+    {
+      "id": "network:aws_s3_bucket.flow_logs",
+      "unit": "network",
+      "module": "",
+      "ref": "aws_s3_bucket.flow_logs",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "network/main.tf:22",
+      "type": "aws_s3_bucket",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "network:aws_security_group.app",
+      "unit": "network",
+      "module": "",
+      "ref": "aws_security_group.app",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "network/main.tf:11",
+      "type": "aws_security_group",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "network:aws_vpc.main",
+      "unit": "network",
+      "module": "",
+      "ref": "aws_vpc.main",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "network/main.tf:3",
+      "type": "aws_vpc",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "network:aws_vpc_security_group_ingress_rule.https",
+      "unit": "network",
+      "module": "",
+      "ref": "aws_vpc_security_group_ingress_rule.https",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "network/main.tf:15",
+      "type": "aws_vpc_security_group_ingress_rule",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "network:module.subnet",
+      "unit": "network",
+      "module": "",
+      "ref": "module.subnet",
+      "kind": "module",
+      "layer": "terraform",
+      "pos": "network/main.tf:4",
+      "source": "../../modules/subnet",
+      "source_dir": "../modules/subnet"
+    },
+    {
+      "id": "network:module.subnet.aws_route_table.this",
+      "unit": "network",
+      "module": "module.subnet",
+      "ref": "aws_route_table.this",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "../modules/subnet/main.tf:9",
+      "type": "aws_route_table",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "network:module.subnet.aws_route_table_association.this",
+      "unit": "network",
+      "module": "module.subnet",
+      "ref": "aws_route_table_association.this",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "../modules/subnet/main.tf:10",
+      "type": "aws_route_table_association",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "network:module.subnet.aws_subnet.this",
+      "unit": "network",
+      "module": "module.subnet",
+      "ref": "aws_subnet.this",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "../modules/subnet/main.tf:4",
+      "type": "aws_subnet",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "network:module.subnet.output.id",
+      "unit": "network",
+      "module": "module.subnet",
+      "ref": "output.id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "../modules/subnet/main.tf:14"
+    },
+    {
+      "id": "network:module.subnet.var.cidr",
+      "unit": "network",
+      "module": "module.subnet",
+      "ref": "var.cidr",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "../modules/subnet/main.tf:2"
+    },
+    {
+      "id": "network:module.subnet.var.name",
+      "unit": "network",
+      "module": "module.subnet",
+      "ref": "var.name",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "../modules/subnet/main.tf:3"
+    },
+    {
+      "id": "network:module.subnet.var.vpc_id",
+      "unit": "network",
+      "module": "module.subnet",
+      "ref": "var.vpc_id",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "../modules/subnet/main.tf:1"
+    },
+    {
+      "id": "network:output.sg_id",
+      "unit": "network",
+      "module": "",
+      "ref": "output.sg_id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "network/main.tf:25"
+    },
+    {
+      "id": "network:output.subnet_ids",
+      "unit": "network",
+      "module": "",
+      "ref": "output.subnet_ids",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "network/main.tf:24"
+    },
+    {
+      "id": "network:output.vpc_id",
+      "unit": "network",
+      "module": "",
+      "ref": "output.vpc_id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "network/main.tf:23"
+    },
+    {
+      "id": "network:provider.aws",
+      "unit": "network",
+      "module": "",
+      "ref": "provider.aws",
+      "kind": "provider",
+      "layer": "terraform",
+      "pos": "network/(generated)/provider.tf:6"
+    },
+    {
+      "id": "network:terragrunt.other-channels",
+      "unit": "network",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "network"
+    },
+    {
+      "id": "network:terragrunt.terraform.source",
+      "unit": "network",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "network/terragrunt.hcl:2"
+    },
+    {
+      "id": "network:var.subnets",
+      "unit": "network",
+      "module": "",
+      "ref": "var.subnets",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "network/main.tf:1"
+    },
+    {
+      "id": "network:var.vpc_cidr",
+      "unit": "network",
+      "module": "",
+      "ref": "var.vpc_cidr",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "network/main.tf:2"
+    }
+  ],
+  "edges": [
+    {
+      "dependency": "app:aws_launch_template.app",
+      "dependent": "app:aws_instance.app",
+      "reasons": [
+        "reference",
+        "replace_triggered_by"
+      ]
+    },
+    {
+      "dependency": "app:aws_launch_template.app",
+      "dependent": "app:aws_s3_bucket.cache",
+      "reasons": [
+        "replace_triggered_by"
+      ]
+    },
+    {
+      "dependency": "app:data.aws_ami.base",
+      "dependent": "app:aws_launch_template.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "app:provider.aws",
+      "dependent": "app:aws_instance.app",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "app:provider.aws",
+      "dependent": "app:aws_launch_template.app",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "app:provider.aws",
+      "dependent": "app:aws_s3_bucket.artifacts",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "app:provider.aws",
+      "dependent": "app:aws_s3_bucket.cache",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "app:provider.aws",
+      "dependent": "app:data.aws_ami.base",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.dependency.iam",
+      "dependent": "app:var.instance_profile",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.dependency.network",
+      "dependent": "app:var.sg_id",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.dependency.network",
+      "dependent": "app:var.subnet_ids",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.other-channels",
+      "dependent": "app:var.instance_profile",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.other-channels",
+      "dependent": "app:var.instance_type",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.other-channels",
+      "dependent": "app:var.sg_id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.other-channels",
+      "dependent": "app:var.subnet_ids",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.terraform.source",
+      "dependent": "app:aws_instance.app",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.terraform.source",
+      "dependent": "app:aws_launch_template.app",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.terraform.source",
+      "dependent": "app:aws_s3_bucket.artifacts",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.terraform.source",
+      "dependent": "app:aws_s3_bucket.cache",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.terraform.source",
+      "dependent": "app:data.aws_ami.base",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.terraform.source",
+      "dependent": "app:provider.aws",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.terraform.source",
+      "dependent": "app:var.instance_profile",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.terraform.source",
+      "dependent": "app:var.instance_type",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.terraform.source",
+      "dependent": "app:var.sg_id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "app:terragrunt.terraform.source",
+      "dependent": "app:var.subnet_ids",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "app:var.instance_profile",
+      "dependent": "app:aws_instance.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "app:var.instance_type",
+      "dependent": "app:aws_launch_template.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "app:var.sg_id",
+      "dependent": "app:aws_instance.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "app:var.subnet_ids",
+      "dependent": "app:aws_instance.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "iam:aws_iam_instance_profile.app",
+      "dependent": "iam:output.instance_profile",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "iam:aws_iam_role.app",
+      "dependent": "iam:aws_iam_instance_profile.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "iam:aws_iam_role.app",
+      "dependent": "iam:aws_iam_role_policy.read",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "iam:output.instance_profile",
+      "dependent": "app:var.instance_profile",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "iam:provider.aws",
+      "dependent": "iam:aws_iam_instance_profile.app",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "iam:provider.aws",
+      "dependent": "iam:aws_iam_role.app",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "iam:provider.aws",
+      "dependent": "iam:aws_iam_role_policy.read",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "iam:terragrunt.other-channels",
+      "dependent": "iam:var.app_name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "iam:terragrunt.terraform.source",
+      "dependent": "iam:aws_iam_instance_profile.app",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "iam:terragrunt.terraform.source",
+      "dependent": "iam:aws_iam_role.app",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "iam:terragrunt.terraform.source",
+      "dependent": "iam:aws_iam_role_policy.read",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "iam:terragrunt.terraform.source",
+      "dependent": "iam:output.instance_profile",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "iam:terragrunt.terraform.source",
+      "dependent": "iam:provider.aws",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "iam:terragrunt.terraform.source",
+      "dependent": "iam:var.app_name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "iam:var.app_name",
+      "dependent": "iam:aws_iam_instance_profile.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "iam:var.app_name",
+      "dependent": "iam:aws_iam_role.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:aws_security_group.app",
+      "dependent": "network:aws_vpc_security_group_ingress_rule.https",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:aws_security_group.app",
+      "dependent": "network:output.sg_id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:aws_vpc.main",
+      "dependent": "network:aws_security_group.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:aws_vpc.main",
+      "dependent": "network:module.subnet.var.vpc_id",
+      "reasons": [
+        "module_input"
+      ]
+    },
+    {
+      "dependency": "network:aws_vpc.main",
+      "dependent": "network:output.vpc_id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet",
+      "dependent": "network:module.subnet.aws_route_table.this",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet",
+      "dependent": "network:module.subnet.aws_route_table_association.this",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet",
+      "dependent": "network:module.subnet.aws_subnet.this",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet",
+      "dependent": "network:module.subnet.output.id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet",
+      "dependent": "network:module.subnet.var.cidr",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet",
+      "dependent": "network:module.subnet.var.name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet",
+      "dependent": "network:module.subnet.var.vpc_id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet.aws_route_table.this",
+      "dependent": "network:module.subnet.aws_route_table_association.this",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet.aws_route_table.this",
+      "dependent": "network:output.subnet_ids",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet.aws_route_table_association.this",
+      "dependent": "network:output.subnet_ids",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet.aws_subnet.this",
+      "dependent": "network:module.subnet.aws_route_table_association.this",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet.aws_subnet.this",
+      "dependent": "network:module.subnet.output.id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet.aws_subnet.this",
+      "dependent": "network:output.subnet_ids",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet.output.id",
+      "dependent": "network:output.subnet_ids",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet.var.cidr",
+      "dependent": "network:module.subnet.aws_subnet.this",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet.var.name",
+      "dependent": "network:module.subnet.aws_subnet.this",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet.var.vpc_id",
+      "dependent": "network:module.subnet.aws_route_table.this",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:module.subnet.var.vpc_id",
+      "dependent": "network:module.subnet.aws_subnet.this",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:output.sg_id",
+      "dependent": "app:var.sg_id",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "network:output.subnet_ids",
+      "dependent": "app:var.subnet_ids",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "network:provider.aws",
+      "dependent": "network:aws_s3_bucket.flow_logs",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "network:provider.aws",
+      "dependent": "network:aws_security_group.app",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "network:provider.aws",
+      "dependent": "network:aws_vpc.main",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "network:provider.aws",
+      "dependent": "network:aws_vpc_security_group_ingress_rule.https",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "network:provider.aws",
+      "dependent": "network:module.subnet.aws_route_table.this",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "network:provider.aws",
+      "dependent": "network:module.subnet.aws_route_table_association.this",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "network:provider.aws",
+      "dependent": "network:module.subnet.aws_subnet.this",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.other-channels",
+      "dependent": "network:var.subnets",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.other-channels",
+      "dependent": "network:var.vpc_cidr",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:aws_s3_bucket.flow_logs",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:aws_security_group.app",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:aws_vpc.main",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:aws_vpc_security_group_ingress_rule.https",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:module.subnet",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:module.subnet.aws_route_table.this",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:module.subnet.aws_route_table_association.this",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:module.subnet.aws_subnet.this",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:module.subnet.output.id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:module.subnet.var.cidr",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:module.subnet.var.name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:module.subnet.var.vpc_id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:output.sg_id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:output.subnet_ids",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:output.vpc_id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:provider.aws",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:var.subnets",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:terragrunt.terraform.source",
+      "dependent": "network:var.vpc_cidr",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "network:var.subnets",
+      "dependent": "network:module.subnet",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:var.vpc_cidr",
+      "dependent": "network:aws_vpc.main",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "network:var.vpc_cidr",
+      "dependent": "network:aws_vpc_security_group_ingress_rule.https",
+      "reasons": [
+        "reference"
+      ]
+    }
+  ],
+  "widenings": [
+    {
+      "at": "app:terragrunt.other-channels",
+      "why": "a value reaches the run outside inputs (extra_arguments, hooks, generated .tfvars, ...): every root variable of the unit",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "app:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 10
+    },
+    {
+      "at": "iam:terragrunt.other-channels",
+      "why": "a value reaches the run outside inputs (extra_arguments, hooks, generated .tfvars, ...): every root variable of the unit",
+      "reaches_nodes": 1
+    },
+    {
+      "at": "iam:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 6
+    },
+    {
+      "at": "network:module.subnet",
+      "why": "module call for_each/count/depends_on: instances or ordering may change, whole module in the blast",
+      "reaches_nodes": 7
+    },
+    {
+      "at": "network:terragrunt.other-channels",
+      "why": "a value reaches the run outside inputs (extra_arguments, hooks, generated .tfvars, ...): every root variable of the unit",
+      "reaches_nodes": 2
+    },
+    {
+      "at": "network:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 18
+    }
+  ],
+  "unresolved": [],
+  "unreadable_units": [],
+  "not_read": [],
+  "advisory": "advisory: value-coupled references, external code and drift are not modelled"
+}

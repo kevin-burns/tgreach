@@ -1,0 +1,675 @@
+{
+  "schema_version": 1,
+  "tgreach_version": "test",
+  "input": "root",
+  "level": "node",
+  "units": [
+    {
+      "name": "root",
+      "readable": true,
+      "source_dir": "."
+    }
+  ],
+  "unit_dependencies": [],
+  "nodes": [
+    {
+      "id": "root:aws_sg.dyn",
+      "unit": "root",
+      "module": "",
+      "ref": "aws_sg.dyn",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "main.tf:15",
+      "type": "aws_sg",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:aws_thing.after_single",
+      "unit": "root",
+      "module": "",
+      "ref": "aws_thing.after_single",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "main.tf:47",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:aws_thing.explicit_prefix",
+      "unit": "root",
+      "module": "",
+      "ref": "aws_thing.explicit_prefix",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "main.tf:59",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:aws_thing.from_local",
+      "unit": "root",
+      "module": "",
+      "ref": "aws_thing.from_local",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "main.tf:13",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:aws_thing.gone",
+      "unit": "root",
+      "module": "",
+      "ref": "aws_thing.gone",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "main.tf:43",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:aws_thing.in_east",
+      "unit": "root",
+      "module": "",
+      "ref": "aws_thing.in_east",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "main.tf:53",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:aws_thing.triggered",
+      "unit": "root",
+      "module": "",
+      "ref": "aws_thing.triggered",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "main.tf:21",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:aws_thing.unrelated",
+      "unit": "root",
+      "module": "",
+      "ref": "aws_thing.unrelated",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "main.tf:14",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:aws_thing.uses_ghost",
+      "unit": "root",
+      "module": "",
+      "ref": "aws_thing.uses_ghost",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "main.tf:58",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:aws_thing.uses_kids",
+      "unit": "root",
+      "module": "",
+      "ref": "aws_thing.uses_kids",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "main.tf:37",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:aws_thing.uses_remote",
+      "unit": "root",
+      "module": "",
+      "ref": "aws_thing.uses_remote",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "main.tf:38",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:local.b",
+      "unit": "root",
+      "module": "",
+      "ref": "local.b",
+      "kind": "local",
+      "layer": "terraform",
+      "pos": "main.tf:7"
+    },
+    {
+      "id": "root:local.c",
+      "unit": "root",
+      "module": "",
+      "ref": "local.c",
+      "kind": "local",
+      "layer": "terraform",
+      "pos": "main.tf:8"
+    },
+    {
+      "id": "root:module.ghost",
+      "unit": "root",
+      "module": "",
+      "ref": "module.ghost",
+      "kind": "module",
+      "layer": "terraform",
+      "pos": "main.tf:54",
+      "source": "../does-not-exist"
+    },
+    {
+      "id": "root:module.kids",
+      "unit": "root",
+      "module": "",
+      "ref": "module.kids",
+      "kind": "module",
+      "layer": "terraform",
+      "pos": "main.tf:24",
+      "source": "../child",
+      "source_dir": "../child"
+    },
+    {
+      "id": "root:module.kids.aws_thing.constant",
+      "unit": "root",
+      "module": "module.kids",
+      "ref": "aws_thing.constant",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "../child/main.tf:3",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:module.kids.aws_thing.inner",
+      "unit": "root",
+      "module": "module.kids",
+      "ref": "aws_thing.inner",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "../child/main.tf:2",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:module.kids.output.id",
+      "unit": "root",
+      "module": "module.kids",
+      "ref": "output.id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "../child/main.tf:4"
+    },
+    {
+      "id": "root:module.kids.var.label",
+      "unit": "root",
+      "module": "module.kids",
+      "ref": "var.label",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "../child/main.tf:1"
+    },
+    {
+      "id": "root:module.remote",
+      "unit": "root",
+      "module": "",
+      "ref": "module.remote",
+      "kind": "module",
+      "layer": "terraform",
+      "pos": "main.tf:33",
+      "source": "terraform-aws-modules/vpc/aws"
+    },
+    {
+      "id": "root:module.single",
+      "unit": "root",
+      "module": "",
+      "ref": "module.single",
+      "kind": "module",
+      "layer": "terraform",
+      "pos": "main.tf:29",
+      "source": "../child",
+      "source_dir": "../child"
+    },
+    {
+      "id": "root:module.single.aws_thing.constant",
+      "unit": "root",
+      "module": "module.single",
+      "ref": "aws_thing.constant",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "../child/main.tf:3",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:module.single.aws_thing.inner",
+      "unit": "root",
+      "module": "module.single",
+      "ref": "aws_thing.inner",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "../child/main.tf:2",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "root:module.single.output.id",
+      "unit": "root",
+      "module": "module.single",
+      "ref": "output.id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "../child/main.tf:4"
+    },
+    {
+      "id": "root:module.single.var.label",
+      "unit": "root",
+      "module": "module.single",
+      "ref": "var.label",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "../child/main.tf:1"
+    },
+    {
+      "id": "root:provider.aws",
+      "unit": "root",
+      "module": "",
+      "ref": "provider.aws",
+      "kind": "provider",
+      "layer": "terraform",
+      "pos": "main.tf:10"
+    },
+    {
+      "id": "root:provider.aws.east",
+      "unit": "root",
+      "module": "",
+      "ref": "provider.aws.east",
+      "kind": "provider",
+      "layer": "terraform",
+      "pos": "main.tf:49"
+    },
+    {
+      "id": "root:var.a",
+      "unit": "root",
+      "module": "",
+      "ref": "var.a",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "main.tf:1"
+    },
+    {
+      "id": "root:var.names",
+      "unit": "root",
+      "module": "",
+      "ref": "var.names",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "main.tf:2"
+    },
+    {
+      "id": "root:var.ports",
+      "unit": "root",
+      "module": "",
+      "ref": "var.ports",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "main.tf:3"
+    },
+    {
+      "id": "root:var.region_east",
+      "unit": "root",
+      "module": "",
+      "ref": "var.region_east",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "main.tf:48"
+    },
+    {
+      "id": "root:var.single",
+      "unit": "root",
+      "module": "",
+      "ref": "var.single",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "main.tf:5"
+    },
+    {
+      "id": "root:var.team",
+      "unit": "root",
+      "module": "",
+      "ref": "var.team",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "main.tf:4"
+    }
+  ],
+  "edges": [
+    {
+      "dependency": "root:aws_thing.from_local",
+      "dependent": "root:aws_thing.explicit_prefix",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:aws_thing.from_local",
+      "dependent": "root:aws_thing.triggered",
+      "reasons": [
+        "replace_triggered_by"
+      ]
+    },
+    {
+      "dependency": "root:local.b",
+      "dependent": "root:local.c",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:local.c",
+      "dependent": "root:aws_thing.from_local",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:module.ghost",
+      "dependent": "root:aws_thing.uses_ghost",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:module.kids",
+      "dependent": "root:module.kids.aws_thing.constant",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "root:module.kids",
+      "dependent": "root:module.kids.aws_thing.inner",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "root:module.kids",
+      "dependent": "root:module.kids.output.id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "root:module.kids",
+      "dependent": "root:module.kids.var.label",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "root:module.kids.aws_thing.constant",
+      "dependent": "root:aws_thing.uses_kids",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:module.kids.aws_thing.inner",
+      "dependent": "root:aws_thing.uses_kids",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:module.kids.aws_thing.inner",
+      "dependent": "root:module.kids.output.id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:module.kids.output.id",
+      "dependent": "root:aws_thing.uses_kids",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:module.kids.var.label",
+      "dependent": "root:module.kids.aws_thing.inner",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:module.remote",
+      "dependent": "root:aws_thing.uses_remote",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:module.single.aws_thing.constant",
+      "dependent": "root:aws_thing.after_single",
+      "reasons": [
+        "depends_on"
+      ]
+    },
+    {
+      "dependency": "root:module.single.aws_thing.inner",
+      "dependent": "root:aws_thing.after_single",
+      "reasons": [
+        "depends_on"
+      ]
+    },
+    {
+      "dependency": "root:module.single.aws_thing.inner",
+      "dependent": "root:module.single.output.id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:module.single.output.id",
+      "dependent": "root:aws_thing.after_single",
+      "reasons": [
+        "depends_on"
+      ]
+    },
+    {
+      "dependency": "root:module.single.var.label",
+      "dependent": "root:module.single.aws_thing.inner",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws",
+      "dependent": "root:aws_sg.dyn",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws",
+      "dependent": "root:aws_thing.after_single",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws",
+      "dependent": "root:aws_thing.explicit_prefix",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws",
+      "dependent": "root:aws_thing.from_local",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws",
+      "dependent": "root:aws_thing.gone",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws",
+      "dependent": "root:aws_thing.triggered",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws",
+      "dependent": "root:aws_thing.unrelated",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws",
+      "dependent": "root:aws_thing.uses_ghost",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws",
+      "dependent": "root:aws_thing.uses_kids",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws",
+      "dependent": "root:aws_thing.uses_remote",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws",
+      "dependent": "root:module.kids.aws_thing.constant",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws",
+      "dependent": "root:module.kids.aws_thing.inner",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws",
+      "dependent": "root:module.single.aws_thing.constant",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws",
+      "dependent": "root:module.single.aws_thing.inner",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:provider.aws.east",
+      "dependent": "root:aws_thing.in_east",
+      "reasons": [
+        "provider"
+      ]
+    },
+    {
+      "dependency": "root:var.a",
+      "dependent": "root:local.b",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:var.a",
+      "dependent": "root:module.ghost",
+      "reasons": [
+        "module_input"
+      ]
+    },
+    {
+      "dependency": "root:var.a",
+      "dependent": "root:module.remote",
+      "reasons": [
+        "module_input"
+      ]
+    },
+    {
+      "dependency": "root:var.names",
+      "dependent": "root:module.kids",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:var.ports",
+      "dependent": "root:aws_sg.dyn",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:var.region_east",
+      "dependent": "root:provider.aws.east",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "root:var.single",
+      "dependent": "root:module.single.var.label",
+      "reasons": [
+        "module_input"
+      ]
+    },
+    {
+      "dependency": "root:var.team",
+      "dependent": "root:provider.aws",
+      "reasons": [
+        "reference"
+      ]
+    }
+  ],
+  "widenings": [
+    {
+      "at": "root:module.ghost",
+      "why": "local module source does not exist: ../does-not-exist; treated as one opaque node",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "root:module.kids",
+      "why": "module call for_each/count/depends_on: instances or ordering may change, whole module in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "root:module.remote",
+      "why": "module source not on disk: terraform-aws-modules/vpc/aws; treated as one opaque node",
+      "reaches_nodes": 0
+    }
+  ],
+  "unresolved": [],
+  "unreadable_units": [],
+  "not_read": [
+    "root: module.ghost: ../does-not-exist"
+  ],
+  "advisory": "advisory: value-coupled references, external code and drift are not modelled"
+}

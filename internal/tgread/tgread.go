@@ -46,9 +46,20 @@ type Result struct {
 	Missing []string // "unit: module.x: ../src" local module sources that do not exist (opaque)
 	// Warnings: configuration tgreach reads but Terragrunt rejects (see Warning).
 	Warnings []Warning
+	// Calls: every module call read, in every readable unit.
+	Calls []hclread.Call
+	// Sources: unit -> its Terraform module source. Units whose dependencies could not be
+	// read have no entry.
+	Sources map[string]UnitSource
 	// StackMembers: stack name -> key (unit or nested stack label) -> the units behind it, for
 	// dependency blocks that target a stack directory.
 	StackMembers map[string]map[string][]string
+}
+
+// UnitSource is where a unit's Terraform module comes from.
+type UnitSource struct {
+	Source string // terraform.source as Terragrunt evaluates it; "" when the unit sets none
+	Dir    string // the module directory; "" when the source did not resolve to one
 }
 
 // Failure is a unit (or stack) that could not be read. Its blast is unknown.
@@ -97,7 +108,8 @@ type unit struct {
 	files      []*file          // autoinclude, terragrunt.hcl, then included files: first wins
 	includes   map[string]*file // include label -> file, for include.NAME.*
 	reads      map[string]*file // local name -> file read with read_terragrunt_config(...)
-	source     string           // resolved local module dir
+	source     string           // resolved local module dir ("" when terraform.source did not resolve)
+	sourceText string           // terraform.source as evaluated ("" when the unit has none)
 	sourceExpr hclsyntax.Expression
 	sourceAt   *hcl.Range           // terraform.source attribute, when set: its hash covers ?ref= bumps
 	depBlocks  map[string]hcl.Range // dependency label -> block (its hash covers config_path edits)
@@ -158,6 +170,7 @@ func LoadWith(g *graph.Graph, live string, opts Options) (Result, error) {
 			continue
 		}
 		res.Moved = append(res.Moved, r.Moved...)
+		res.Calls = append(res.Calls, r.Calls...)
 		for _, m := range r.Missing {
 			res.Missing = append(res.Missing, u.name+": "+m)
 		}
@@ -215,14 +228,37 @@ func LoadWith(g *graph.Graph, live string, opts Options) (Result, error) {
 		}
 		res.StackMembers[s.name] = m
 	}
+	res.Sources = map[string]UnitSource{}
 	for _, u := range ok {
 		res.Units = append(res.Units, u.name)
+		res.Sources[u.name] = UnitSource{Source: u.sourceText, Dir: u.source}
+	}
+	for _, f := range res.Failed {
+		if f.salvaged != nil {
+			res.Sources[f.Unit] = UnitSource{Source: f.salvaged.sourceText, Dir: f.salvaged.source}
+		}
 	}
 	for _, f := range res.Failed {
 		res.Units = append(res.Units, f.Unit)
 	}
 	sort.Strings(res.Units)
 	return res, nil
+}
+
+// LoadRoot reads a single Terraform root module as the one unit "root".
+// It is read by its absolute path, as a live tree is: positions do not depend on the
+// working directory.
+func LoadRoot(g *graph.Graph, dir string) (Result, error) {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return Result{}, err
+	}
+	r, err := hclread.LoadModule(g, "root", abs, nil)
+	res := Result{Units: []string{"root"}, Moved: r.Moved, Calls: r.Calls, Sources: map[string]UnitSource{"root": {Dir: abs}}}
+	for _, m := range r.Missing {
+		res.Missing = append(res.Missing, "root: "+m)
+	}
+	return res, err
 }
 
 func discover(live string, opts Options) ([]*unit, []*stack, []Failure, error) {
@@ -470,6 +506,7 @@ func (u *unit) readFileBlocks(live string, f *file, tmpl string, siblings map[st
 					return fmt.Errorf("terraform.source: %w", err)
 				}
 			}
+			u.sourceText = src
 			if u.source, err = resolveSource(u.dir, src, opts, f.scope.fs); err != nil {
 				if opts.lenient {
 					continue

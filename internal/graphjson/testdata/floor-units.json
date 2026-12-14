@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "tgreach_version": "test",
+  "input": "live",
+  "level": "unit",
+  "units": [
+    {
+      "name": "live/a",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/after-paths",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/after-remote",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/badmod-far",
+      "readable": false,
+      "source": "../../badmod",
+      "source_dir": "badmod"
+    },
+    {
+      "name": "live/badmod-near",
+      "readable": false,
+      "source": "../../badmod",
+      "source_dir": "badmod"
+    },
+    {
+      "name": "live/broken",
+      "readable": false
+    },
+    {
+      "name": "live/data",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/paths",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/reads",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/remote-far",
+      "readable": false,
+      "source": "git::https://example.com/acme/mods.git//x?ref=v1"
+    },
+    {
+      "name": "live/remote-near",
+      "readable": false,
+      "source": "git::https://example.com/acme/mods.git//x?ref=v1"
+    },
+    {
+      "name": "live/skip",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/unused",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/z",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    }
+  ],
+  "unit_dependencies": [
+    {
+      "dependent": "live/after-paths",
+      "dependency": "live/paths",
+      "ordering_only": false
+    },
+    {
+      "dependent": "live/after-remote",
+      "dependency": "live/remote-near",
+      "ordering_only": false
+    },
+    {
+      "dependent": "live/badmod-far",
+      "dependency": "live/z",
+      "ordering_only": true
+    },
+    {
+      "dependent": "live/badmod-near",
+      "dependency": "live/a",
+      "ordering_only": true
+    },
+    {
+      "dependent": "live/data",
+      "dependency": "live/a",
+      "ordering_only": false
+    },
+    {
+      "dependent": "live/paths",
+      "dependency": "live/a",
+      "ordering_only": true
+    },
+    {
+      "dependent": "live/reads",
+      "dependency": "live/a",
+      "ordering_only": false
+    },
+    {
+      "dependent": "live/remote-far",
+      "dependency": "live/z",
+      "ordering_only": true
+    },
+    {
+      "dependent": "live/remote-near",
+      "dependency": "live/a",
+      "ordering_only": true
+    },
+    {
+      "dependent": "live/skip",
+      "dependency": "live/a",
+      "ordering_only": true
+    },
+    {
+      "dependent": "live/unused",
+      "dependency": "live/a",
+      "ordering_only": false
+    }
+  ],
+  "widenings": [
+    {
+      "at": "live/a:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/after-paths:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/after-remote:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/badmod-far:unit.unreadable",
+      "why": "unit could not be read: module badmod: parse main.tf: badmod/main.tf:1,18-19: Unclosed configuration block; There is no closing brace for this block before the end of the file. This may be caused by incorrect brace nesting elsewhere in this file.",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/badmod-near:unit.unreadable",
+      "why": "unit could not be read: module badmod: parse main.tf: badmod/main.tf:1,18-19: Unclosed configuration block; There is no closing brace for this block before the end of the file. This may be caused by incorrect brace nesting elsewhere in this file.",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/broken:unit.unreadable",
+      "why": "unit could not be read: include path: live/broken/terragrunt.hcl:1,28-35: Call to unknown function; There is no function named \"get_env\".",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/data:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/paths:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/reads:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/remote-far:unit.unreadable",
+      "why": "unit could not be read: remote source \"git::https://example.com/acme/mods.git//x?ref=v1\": map \"example.com/acme/mods\" to a local clone with --source-map",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/remote-near:unit.unreadable",
+      "why": "unit could not be read: remote source \"git::https://example.com/acme/mods.git//x?ref=v1\": map \"example.com/acme/mods\" to a local clone with --source-map",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/skip:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/unused:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/z:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    }
+  ],
+  "unreadable_units": [
+    {
+      "unit": "live/badmod-far",
+      "error": "module badmod: parse main.tf: badmod/main.tf:1,18-19: Unclosed configuration block; There is no closing brace for this block before the end of the file. This may be caused by incorrect brace nesting elsewhere in this file.",
+      "dependencies_known": true
+    },
+    {
+      "unit": "live/badmod-near",
+      "error": "module badmod: parse main.tf: badmod/main.tf:1,18-19: Unclosed configuration block; There is no closing brace for this block before the end of the file. This may be caused by incorrect brace nesting elsewhere in this file.",
+      "dependencies_known": true
+    },
+    {
+      "unit": "live/broken",
+      "error": "include path: live/broken/terragrunt.hcl:1,28-35: Call to unknown function; There is no function named \"get_env\".",
+      "dependencies_known": false
+    },
+    {
+      "unit": "live/remote-far",
+      "error": "remote source \"git::https://example.com/acme/mods.git//x?ref=v1\": map \"example.com/acme/mods\" to a local clone with --source-map",
+      "dependencies_known": true
+    },
+    {
+      "unit": "live/remote-near",
+      "error": "remote source \"git::https://example.com/acme/mods.git//x?ref=v1\": map \"example.com/acme/mods\" to a local clone with --source-map",
+      "dependencies_known": true
+    }
+  ],
+  "not_read": [],
+  "advisory": "advisory: value-coupled references, external code and drift are not modelled"
+}

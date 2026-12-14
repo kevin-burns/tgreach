@@ -234,9 +234,22 @@ repository matches (`https://`, `git@github.com:acme/modules.git`, `ssh://`). Gi
 match in any letter case. Modules installed by
 `terraform init` are found through `.terraform/modules/modules.json`.
 
+### For diagrams and other tools: `graph`
+
+```
+tgreach graph --live . --json > graph.json
+tgreach graph --live . --json --units-only > units.json
+```
+
+Writes the whole graph as JSON: units and their dependencies (ordering-only ones marked), every
+block with its kind and position, resource types, module call sources, and the edges between
+blocks with the reason for each. What tgreach could not read is in the same document, so a
+consumer can show it as unknown. The output is sorted and byte-identical on a re-run. The
+schema and its compatibility rules are in [docs/graph-json.md](docs/graph-json.md).
+
 ### Terraform without Terragrunt: `--root`
 
-A single Terraform root module works with `blast`, `stats` and `reach`. Pass `--root DIR`
+A single Terraform root module works with `blast`, `stats`, `reach` and `graph`. Pass `--root DIR`
 instead of `--live`:
 
 ```
@@ -250,8 +263,8 @@ for a single root: its own plan already says what changes. tgreach does not read
 
 ## Questions
 
-**Does it work on plain Terraform, without Terragrunt?** Partly. `blast`, `stats` and `reach`
-take a single root module with `--root DIR`. tgreach does not read
+**Does it work on plain Terraform, without Terragrunt?** Partly. `blast`, `stats`, `reach` and
+`graph` take a single root module with `--root DIR`. tgreach does not read
 `terraform_remote_state`, so it does not link separate roots to each other. `affected` needs
 Terragrunt units. See [Terraform without Terragrunt](#terraform-without-terragrunt---root).
 

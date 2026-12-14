@@ -28,6 +28,30 @@ func (g *Graph) MarkUnitUnreadable(unit string, depsKnown bool) {
 	g.unreadable[unit] = depsKnown
 }
 
+// UnitDependency is one unit-level dependency. Ordering is true when no data edge can be
+// reasoned about (see AddUnitDependency).
+type UnitDependency struct {
+	Dependent, Dependency string
+	Ordering              bool
+}
+
+// UnitDependencies returns every unit-level dependency, sorted by dependent then dependency.
+func (g *Graph) UnitDependencies() []UnitDependency {
+	var ds []UnitDependency
+	for d, deps := range g.unitDeps {
+		for on, ordering := range deps {
+			ds = append(ds, UnitDependency{Dependent: d, Dependency: on, Ordering: ordering})
+		}
+	}
+	sort.Slice(ds, func(i, j int) bool {
+		if ds[i].Dependent != ds[j].Dependent {
+			return ds[i].Dependent < ds[j].Dependent
+		}
+		return ds[i].Dependency < ds[j].Dependency
+	})
+	return ds
+}
+
 // Selection is what a change to one unit's outputs means downstream.
 type Selection struct {
 	Affected []string          // units the changed outputs reach through data edges

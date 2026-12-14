@@ -79,8 +79,8 @@ type Widening struct {
 // Graph is a directed graph: an edge points from a dependency to its dependent.
 type Graph struct {
 	nodes      map[ID]Node
-	out        map[ID]map[ID]Reason // dependency -> dependents
-	in         map[ID]map[ID]Reason // dependent -> dependencies
+	out        map[ID]map[ID][]Reason // dependency -> dependents -> why (sorted, no duplicates)
+	in         map[ID]map[ID][]Reason // dependent -> dependencies -> why
 	widenings  []Widening
 	unresolved map[ID][]string // references that matched no node, per referring node
 	// Unit level: dependent -> dependency -> ordering-only (no data edge we can reason with),
@@ -92,8 +92,8 @@ type Graph struct {
 func New() *Graph {
 	return &Graph{
 		nodes:      map[ID]Node{},
-		out:        map[ID]map[ID]Reason{},
-		in:         map[ID]map[ID]Reason{},
+		out:        map[ID]map[ID][]Reason{},
+		in:         map[ID]map[ID][]Reason{},
 		unresolved: map[ID][]string{},
 		unitDeps:   map[string]map[string]bool{},
 		unreadable: map[string]bool{},
@@ -110,7 +110,9 @@ func (g *Graph) Has(id ID) bool { _, ok := g.nodes[id]; return ok }
 func (g *Graph) Node(id ID) (Node, bool) { n, ok := g.nodes[id]; return n, ok }
 
 // AddEdge records that dependent depends on dependency. Both must exist; an edge to an
-// unknown dependency is recorded as unresolved rather than silently dropped.
+// unknown dependency is recorded as unresolved rather than silently dropped. Recording the
+// same edge for another reason adds the reason: readers walk attributes in map order, so
+// keeping only the first would make the reason vary from run to run.
 func (g *Graph) AddEdge(dependency, dependent ID, why Reason) {
 	if !g.Has(dependency) {
 		g.unresolved[dependent] = append(g.unresolved[dependent], dependency.String())
@@ -126,15 +128,19 @@ func (g *Graph) AddEdge(dependency, dependent ID, why Reason) {
 		return
 	}
 	if g.out[dependency] == nil {
-		g.out[dependency] = map[ID]Reason{}
+		g.out[dependency] = map[ID][]Reason{}
 	}
 	if g.in[dependent] == nil {
-		g.in[dependent] = map[ID]Reason{}
+		g.in[dependent] = map[ID][]Reason{}
 	}
-	if _, seen := g.out[dependency][dependent]; !seen {
-		g.out[dependency][dependent] = why
-		g.in[dependent][dependency] = why
+	rs := g.out[dependency][dependent]
+	i := sort.Search(len(rs), func(i int) bool { return rs[i] >= why })
+	if i < len(rs) && rs[i] == why {
+		return
 	}
+	rs = append(rs[:i:i], append([]Reason{why}, rs[i:]...)...)
+	g.out[dependency][dependent] = rs
+	g.in[dependent][dependency] = rs
 }
 
 // Widen makes every node in `into` depend on `at`, recording why. Used when a change to `at`
@@ -169,7 +175,7 @@ func (g *Graph) Blast(seeds []ID) []ID { return g.walk(seeds, g.out) }
 // Cone returns the given nodes and every node they depend on, transitively.
 func (g *Graph) Cone(of []ID) []ID { return g.walk(of, g.in) }
 
-func (g *Graph) walk(start []ID, adj map[ID]map[ID]Reason) []ID {
+func (g *Graph) walk(start []ID, adj map[ID]map[ID][]Reason) []ID {
 	seen := map[ID]bool{}
 	queue := []ID{}
 	for _, s := range start {
@@ -222,4 +228,43 @@ func (g *Graph) EdgeCount() int {
 		n += len(m)
 	}
 	return n
+}
+
+// Edge is one dependency edge with every reason it was recorded for.
+type Edge struct {
+	Dependency, Dependent ID
+	Reasons               []Reason // sorted
+}
+
+// Edges returns every edge, sorted by dependency then dependent.
+func (g *Graph) Edges() []Edge {
+	var es []Edge
+	for from, tos := range g.out {
+		for to, rs := range tos {
+			es = append(es, Edge{Dependency: from, Dependent: to, Reasons: append([]Reason(nil), rs...)})
+		}
+	}
+	sort.Slice(es, func(i, j int) bool {
+		a, b := es[i].Dependency.String(), es[j].Dependency.String()
+		if a != b {
+			return a < b
+		}
+		return es[i].Dependent.String() < es[j].Dependent.String()
+	})
+	return es
+}
+
+// Widenings returns every widening, sorted by origin, then reason, then reach.
+func (g *Graph) Widenings() []Widening {
+	ws := append([]Widening(nil), g.widenings...)
+	sort.SliceStable(ws, func(i, j int) bool {
+		if a, b := ws[i].At.String(), ws[j].At.String(); a != b {
+			return a < b
+		}
+		if ws[i].Why != ws[j].Why {
+			return ws[i].Why < ws[j].Why
+		}
+		return ws[i].Into < ws[j].Into
+	})
+	return ws
 }

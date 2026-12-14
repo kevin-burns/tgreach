@@ -82,3 +82,28 @@ func TestSeedNotInGraphIsIgnored(t *testing.T) {
 		t.Fatalf("blast of unknown seed = %v, want empty", got)
 	}
 }
+
+// An edge recorded for two reasons keeps both, in the same order whichever came first:
+// readers record edges while walking attribute maps.
+func TestEdgeReasonsDoNotDependOnOrder(t *testing.T) {
+	build := func(first, second Reason) []Edge {
+		g := New()
+		a, b := ID{Unit: "u", Ref: "aws_vpc.a"}, ID{Unit: "u", Ref: "aws_subnet.b"}
+		g.AddNode(Node{ID: a, Kind: Resource})
+		g.AddNode(Node{ID: b, Kind: Resource})
+		g.AddEdge(a, b, first)
+		g.AddEdge(a, b, second)
+		g.AddEdge(a, b, first)
+		return g.Edges()
+	}
+	x, y := build(Reference, DependsOn), build(DependsOn, Reference)
+	if len(x) != 1 || len(y) != 1 {
+		t.Fatalf("one edge expected: %v %v", x, y)
+	}
+	want := []Reason{DependsOn, Reference}
+	for _, got := range [][]Reason{x[0].Reasons, y[0].Reasons} {
+		if len(got) != 2 || got[0] != want[0] || got[1] != want[1] {
+			t.Errorf("reasons %v, want %v", got, want)
+		}
+	}
+}

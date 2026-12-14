@@ -1,0 +1,1855 @@
+{
+  "schema_version": 1,
+  "tgreach_version": "test",
+  "input": "live",
+  "level": "node",
+  "units": [
+    {
+      "name": "live/env/after-broken",
+      "readable": true,
+      "source": "../../../modules//app",
+      "source_dir": "modules/app"
+    },
+    {
+      "name": "live/env/app",
+      "readable": true,
+      "source": "modules//app",
+      "source_dir": "modules/app"
+    },
+    {
+      "name": "live/env/broken",
+      "readable": false,
+      "source_dir": "live/env/broken"
+    },
+    {
+      "name": "live/env/gen",
+      "readable": true,
+      "source": "../../../modules//vpc",
+      "source_dir": "modules/vpc"
+    },
+    {
+      "name": "live/env/gen-bad",
+      "readable": false,
+      "source": "../../../modules//vpc",
+      "source_dir": "modules/vpc"
+    },
+    {
+      "name": "live/env/gen-cond",
+      "readable": false,
+      "source": "../../../modules//vpc",
+      "source_dir": "modules/vpc"
+    },
+    {
+      "name": "live/env/gen-dep",
+      "readable": true,
+      "source": "../../../modules//vpc",
+      "source_dir": "modules/vpc"
+    },
+    {
+      "name": "live/env/inc-src",
+      "readable": true,
+      "source": "modules//vpc",
+      "source_dir": "modules/vpc"
+    },
+    {
+      "name": "live/env/parent-dir",
+      "readable": true,
+      "source": "modules//app",
+      "source_dir": "modules/app"
+    },
+    {
+      "name": "live/env/try-local",
+      "readable": false
+    },
+    {
+      "name": "live/env/unknown-include",
+      "readable": false
+    },
+    {
+      "name": "live/env/vpc",
+      "readable": true,
+      "source": "modules//vpc",
+      "source_dir": "modules/vpc"
+    }
+  ],
+  "unit_dependencies": [
+    {
+      "dependent": "live/env/after-broken",
+      "dependency": "live/env/broken",
+      "ordering_only": false
+    },
+    {
+      "dependent": "live/env/app",
+      "dependency": "live/env/vpc",
+      "ordering_only": false
+    },
+    {
+      "dependent": "live/env/gen-cond",
+      "dependency": "live/env/vpc",
+      "ordering_only": true
+    },
+    {
+      "dependent": "live/env/gen-dep",
+      "dependency": "live/env/vpc",
+      "ordering_only": false
+    },
+    {
+      "dependent": "live/env/parent-dir",
+      "dependency": "live/env/vpc",
+      "ordering_only": false
+    }
+  ],
+  "nodes": [
+    {
+      "id": "live/env/after-broken:aws_elasticache_subnet_group.c",
+      "unit": "live/env/after-broken",
+      "module": "",
+      "ref": "aws_elasticache_subnet_group.c",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:7",
+      "type": "aws_elasticache_subnet_group",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/after-broken:aws_instance.app",
+      "unit": "live/env/after-broken",
+      "module": "",
+      "ref": "aws_instance.app",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:5",
+      "type": "aws_instance",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/after-broken:aws_security_group.app",
+      "unit": "live/env/after-broken",
+      "module": "",
+      "ref": "aws_security_group.app",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:6",
+      "type": "aws_security_group",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/after-broken:aws_thing.named",
+      "unit": "live/env/after-broken",
+      "module": "",
+      "ref": "aws_thing.named",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:8",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/after-broken:terragrunt.dependency.b",
+      "unit": "live/env/after-broken",
+      "module": "terragrunt",
+      "ref": "dependency.b",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/after-broken/terragrunt.hcl:4"
+    },
+    {
+      "id": "live/env/after-broken:terragrunt.other-channels",
+      "unit": "live/env/after-broken",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/after-broken"
+    },
+    {
+      "id": "live/env/after-broken:terragrunt.terraform.source",
+      "unit": "live/env/after-broken",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/after-broken/terragrunt.hcl:2"
+    },
+    {
+      "id": "live/env/after-broken:var.cache_subnets",
+      "unit": "live/env/after-broken",
+      "module": "",
+      "ref": "var.cache_subnets",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:3"
+    },
+    {
+      "id": "live/env/after-broken:var.name",
+      "unit": "live/env/after-broken",
+      "module": "",
+      "ref": "var.name",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:4"
+    },
+    {
+      "id": "live/env/after-broken:var.subnet_ids",
+      "unit": "live/env/after-broken",
+      "module": "",
+      "ref": "var.subnet_ids",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:2"
+    },
+    {
+      "id": "live/env/after-broken:var.vpc_id",
+      "unit": "live/env/after-broken",
+      "module": "",
+      "ref": "var.vpc_id",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:1"
+    },
+    {
+      "id": "live/env/app:aws_elasticache_subnet_group.c",
+      "unit": "live/env/app",
+      "module": "",
+      "ref": "aws_elasticache_subnet_group.c",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:7",
+      "type": "aws_elasticache_subnet_group",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/app:aws_instance.app",
+      "unit": "live/env/app",
+      "module": "",
+      "ref": "aws_instance.app",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:5",
+      "type": "aws_instance",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/app:aws_security_group.app",
+      "unit": "live/env/app",
+      "module": "",
+      "ref": "aws_security_group.app",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:6",
+      "type": "aws_security_group",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/app:aws_thing.from_file",
+      "unit": "live/env/app",
+      "module": "",
+      "ref": "aws_thing.from_file",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "live/env/app/(generated)/from_file.tf:1",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/app:aws_thing.named",
+      "unit": "live/env/app",
+      "module": "",
+      "ref": "aws_thing.named",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:8",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/app:terragrunt.dependency.vpc",
+      "unit": "live/env/app",
+      "module": "terragrunt",
+      "ref": "dependency.vpc",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "_envcommon/app.hcl:7"
+    },
+    {
+      "id": "live/env/app:terragrunt.local.env",
+      "unit": "live/env/app",
+      "module": "terragrunt",
+      "ref": "local.env",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:3"
+    },
+    {
+      "id": "live/env/app:terragrunt.local.env_vars",
+      "unit": "live/env/app",
+      "module": "terragrunt",
+      "ref": "local.env_vars",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:2"
+    },
+    {
+      "id": "live/env/app:terragrunt.local.module_root",
+      "unit": "live/env/app",
+      "module": "terragrunt",
+      "ref": "local.module_root",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "_envcommon/app.hcl:2"
+    },
+    {
+      "id": "live/env/app:terragrunt.local.modules_dir",
+      "unit": "live/env/app",
+      "module": "terragrunt",
+      "ref": "local.modules_dir",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:4"
+    },
+    {
+      "id": "live/env/app:terragrunt.local.net",
+      "unit": "live/env/app",
+      "module": "terragrunt",
+      "ref": "local.net",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/app/terragrunt.hcl:9"
+    },
+    {
+      "id": "live/env/app:terragrunt.other-channels",
+      "unit": "live/env/app",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/app"
+    },
+    {
+      "id": "live/env/app:terragrunt.terraform.source",
+      "unit": "live/env/app",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "_envcommon/app.hcl:5"
+    },
+    {
+      "id": "live/env/app:var.cache_subnets",
+      "unit": "live/env/app",
+      "module": "",
+      "ref": "var.cache_subnets",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:3"
+    },
+    {
+      "id": "live/env/app:var.name",
+      "unit": "live/env/app",
+      "module": "",
+      "ref": "var.name",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:4"
+    },
+    {
+      "id": "live/env/app:var.subnet_ids",
+      "unit": "live/env/app",
+      "module": "",
+      "ref": "var.subnet_ids",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:2"
+    },
+    {
+      "id": "live/env/app:var.vpc_id",
+      "unit": "live/env/app",
+      "module": "",
+      "ref": "var.vpc_id",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:1"
+    },
+    {
+      "id": "live/env/broken:unit.unreadable",
+      "unit": "live/env/broken",
+      "module": "",
+      "ref": "unit.unreadable",
+      "kind": "placeholder",
+      "layer": "terraform",
+      "placeholder": "unreadable_unit"
+    },
+    {
+      "id": "live/env/gen-bad:unit.unreadable",
+      "unit": "live/env/gen-bad",
+      "module": "",
+      "ref": "unit.unreadable",
+      "kind": "placeholder",
+      "layer": "terraform",
+      "placeholder": "unreadable_unit"
+    },
+    {
+      "id": "live/env/gen-cond:unit.unreadable",
+      "unit": "live/env/gen-cond",
+      "module": "",
+      "ref": "unit.unreadable",
+      "kind": "placeholder",
+      "layer": "terraform",
+      "placeholder": "unreadable_unit"
+    },
+    {
+      "id": "live/env/gen-dep:aws_ssm_parameter.cfg",
+      "unit": "live/env/gen-dep",
+      "module": "",
+      "ref": "aws_ssm_parameter.cfg",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "live/env/gen-dep/(generated)/cfg.tf:1",
+      "type": "aws_ssm_parameter",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/gen-dep:aws_subnet.a",
+      "unit": "live/env/gen-dep",
+      "module": "",
+      "ref": "aws_subnet.a",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:3",
+      "type": "aws_subnet",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/gen-dep:aws_vpc.this",
+      "unit": "live/env/gen-dep",
+      "module": "",
+      "ref": "aws_vpc.this",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:2",
+      "type": "aws_vpc",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/gen-dep:output.subnet_ids",
+      "unit": "live/env/gen-dep",
+      "module": "",
+      "ref": "output.subnet_ids",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:5"
+    },
+    {
+      "id": "live/env/gen-dep:output.vpc_id",
+      "unit": "live/env/gen-dep",
+      "module": "",
+      "ref": "output.vpc_id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:4"
+    },
+    {
+      "id": "live/env/gen-dep:terragrunt.dependency.vpc",
+      "unit": "live/env/gen-dep",
+      "module": "terragrunt",
+      "ref": "dependency.vpc",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/gen-dep/terragrunt.hcl:4"
+    },
+    {
+      "id": "live/env/gen-dep:terragrunt.other-channels",
+      "unit": "live/env/gen-dep",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/gen-dep"
+    },
+    {
+      "id": "live/env/gen-dep:terragrunt.terraform.source",
+      "unit": "live/env/gen-dep",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/gen-dep/terragrunt.hcl:2"
+    },
+    {
+      "id": "live/env/gen-dep:var.cidr",
+      "unit": "live/env/gen-dep",
+      "module": "",
+      "ref": "var.cidr",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:1"
+    },
+    {
+      "id": "live/env/gen:aws_subnet.a",
+      "unit": "live/env/gen",
+      "module": "",
+      "ref": "aws_subnet.a",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:3",
+      "type": "aws_subnet",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/gen:aws_thing.from_file",
+      "unit": "live/env/gen",
+      "module": "",
+      "ref": "aws_thing.from_file",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "live/env/gen/(generated)/from_file.tf:1",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/gen:aws_thing.gen",
+      "unit": "live/env/gen",
+      "module": "",
+      "ref": "aws_thing.gen",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "live/env/gen/(generated)/extra.tf:1",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/gen:aws_vpc.this",
+      "unit": "live/env/gen",
+      "module": "",
+      "ref": "aws_vpc.this",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:2",
+      "type": "aws_vpc",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/gen:output.subnet_ids",
+      "unit": "live/env/gen",
+      "module": "",
+      "ref": "output.subnet_ids",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:5"
+    },
+    {
+      "id": "live/env/gen:output.vpc_id",
+      "unit": "live/env/gen",
+      "module": "",
+      "ref": "output.vpc_id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:4"
+    },
+    {
+      "id": "live/env/gen:terragrunt.local.env",
+      "unit": "live/env/gen",
+      "module": "terragrunt",
+      "ref": "local.env",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:3"
+    },
+    {
+      "id": "live/env/gen:terragrunt.local.env_vars",
+      "unit": "live/env/gen",
+      "module": "terragrunt",
+      "ref": "local.env_vars",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:2"
+    },
+    {
+      "id": "live/env/gen:terragrunt.local.modules_dir",
+      "unit": "live/env/gen",
+      "module": "terragrunt",
+      "ref": "local.modules_dir",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:4"
+    },
+    {
+      "id": "live/env/gen:terragrunt.local.team",
+      "unit": "live/env/gen",
+      "module": "terragrunt",
+      "ref": "local.team",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/gen/terragrunt.hcl:5"
+    },
+    {
+      "id": "live/env/gen:terragrunt.other-channels",
+      "unit": "live/env/gen",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/gen"
+    },
+    {
+      "id": "live/env/gen:terragrunt.terraform.source",
+      "unit": "live/env/gen",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/gen/terragrunt.hcl:8"
+    },
+    {
+      "id": "live/env/gen:var.cidr",
+      "unit": "live/env/gen",
+      "module": "",
+      "ref": "var.cidr",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:1"
+    },
+    {
+      "id": "live/env/inc-src:aws_subnet.a",
+      "unit": "live/env/inc-src",
+      "module": "",
+      "ref": "aws_subnet.a",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:3",
+      "type": "aws_subnet",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/inc-src:aws_thing.from_file",
+      "unit": "live/env/inc-src",
+      "module": "",
+      "ref": "aws_thing.from_file",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "live/env/inc-src/(generated)/from_file.tf:1",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/inc-src:aws_vpc.this",
+      "unit": "live/env/inc-src",
+      "module": "",
+      "ref": "aws_vpc.this",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:2",
+      "type": "aws_vpc",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/inc-src:output.subnet_ids",
+      "unit": "live/env/inc-src",
+      "module": "",
+      "ref": "output.subnet_ids",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:5"
+    },
+    {
+      "id": "live/env/inc-src:output.vpc_id",
+      "unit": "live/env/inc-src",
+      "module": "",
+      "ref": "output.vpc_id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:4"
+    },
+    {
+      "id": "live/env/inc-src:terragrunt.local.env",
+      "unit": "live/env/inc-src",
+      "module": "terragrunt",
+      "ref": "local.env",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:3"
+    },
+    {
+      "id": "live/env/inc-src:terragrunt.local.env_vars",
+      "unit": "live/env/inc-src",
+      "module": "terragrunt",
+      "ref": "local.env_vars",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:2"
+    },
+    {
+      "id": "live/env/inc-src:terragrunt.local.mods",
+      "unit": "live/env/inc-src",
+      "module": "terragrunt",
+      "ref": "local.mods",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/inc-src/terragrunt.hcl:6"
+    },
+    {
+      "id": "live/env/inc-src:terragrunt.local.modules_dir",
+      "unit": "live/env/inc-src",
+      "module": "terragrunt",
+      "ref": "local.modules_dir",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:4"
+    },
+    {
+      "id": "live/env/inc-src:terragrunt.other-channels",
+      "unit": "live/env/inc-src",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/inc-src"
+    },
+    {
+      "id": "live/env/inc-src:terragrunt.terraform.source",
+      "unit": "live/env/inc-src",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/inc-src/terragrunt.hcl:9"
+    },
+    {
+      "id": "live/env/inc-src:var.cidr",
+      "unit": "live/env/inc-src",
+      "module": "",
+      "ref": "var.cidr",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:1"
+    },
+    {
+      "id": "live/env/parent-dir:aws_elasticache_subnet_group.c",
+      "unit": "live/env/parent-dir",
+      "module": "",
+      "ref": "aws_elasticache_subnet_group.c",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:7",
+      "type": "aws_elasticache_subnet_group",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/parent-dir:aws_instance.app",
+      "unit": "live/env/parent-dir",
+      "module": "",
+      "ref": "aws_instance.app",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:5",
+      "type": "aws_instance",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/parent-dir:aws_security_group.app",
+      "unit": "live/env/parent-dir",
+      "module": "",
+      "ref": "aws_security_group.app",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:6",
+      "type": "aws_security_group",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/parent-dir:aws_thing.from_file",
+      "unit": "live/env/parent-dir",
+      "module": "",
+      "ref": "aws_thing.from_file",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "live/env/parent-dir/(generated)/from_file.tf:1",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/parent-dir:aws_thing.named",
+      "unit": "live/env/parent-dir",
+      "module": "",
+      "ref": "aws_thing.named",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:8",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/parent-dir:terragrunt.dependency.vpc",
+      "unit": "live/env/parent-dir",
+      "module": "terragrunt",
+      "ref": "dependency.vpc",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "_envcommon/app.hcl:7"
+    },
+    {
+      "id": "live/env/parent-dir:terragrunt.dependency.vpc2",
+      "unit": "live/env/parent-dir",
+      "module": "terragrunt",
+      "ref": "dependency.vpc2",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/parent-dir/terragrunt.hcl:10"
+    },
+    {
+      "id": "live/env/parent-dir:terragrunt.local.env",
+      "unit": "live/env/parent-dir",
+      "module": "terragrunt",
+      "ref": "local.env",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:3"
+    },
+    {
+      "id": "live/env/parent-dir:terragrunt.local.env_vars",
+      "unit": "live/env/parent-dir",
+      "module": "terragrunt",
+      "ref": "local.env_vars",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:2"
+    },
+    {
+      "id": "live/env/parent-dir:terragrunt.local.module_root",
+      "unit": "live/env/parent-dir",
+      "module": "terragrunt",
+      "ref": "local.module_root",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "_envcommon/app.hcl:2"
+    },
+    {
+      "id": "live/env/parent-dir:terragrunt.local.modules_dir",
+      "unit": "live/env/parent-dir",
+      "module": "terragrunt",
+      "ref": "local.modules_dir",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:4"
+    },
+    {
+      "id": "live/env/parent-dir:terragrunt.other-channels",
+      "unit": "live/env/parent-dir",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/parent-dir"
+    },
+    {
+      "id": "live/env/parent-dir:terragrunt.terraform.source",
+      "unit": "live/env/parent-dir",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "_envcommon/app.hcl:5"
+    },
+    {
+      "id": "live/env/parent-dir:var.cache_subnets",
+      "unit": "live/env/parent-dir",
+      "module": "",
+      "ref": "var.cache_subnets",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:3"
+    },
+    {
+      "id": "live/env/parent-dir:var.name",
+      "unit": "live/env/parent-dir",
+      "module": "",
+      "ref": "var.name",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:4"
+    },
+    {
+      "id": "live/env/parent-dir:var.subnet_ids",
+      "unit": "live/env/parent-dir",
+      "module": "",
+      "ref": "var.subnet_ids",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:2"
+    },
+    {
+      "id": "live/env/parent-dir:var.vpc_id",
+      "unit": "live/env/parent-dir",
+      "module": "",
+      "ref": "var.vpc_id",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/app/main.tf:1"
+    },
+    {
+      "id": "live/env/try-local:unit.unreadable",
+      "unit": "live/env/try-local",
+      "module": "",
+      "ref": "unit.unreadable",
+      "kind": "placeholder",
+      "layer": "terraform",
+      "placeholder": "unreadable_unit"
+    },
+    {
+      "id": "live/env/unknown-include:unit.unreadable",
+      "unit": "live/env/unknown-include",
+      "module": "",
+      "ref": "unit.unreadable",
+      "kind": "placeholder",
+      "layer": "terraform",
+      "placeholder": "unreadable_unit"
+    },
+    {
+      "id": "live/env/vpc:aws_subnet.a",
+      "unit": "live/env/vpc",
+      "module": "",
+      "ref": "aws_subnet.a",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:3",
+      "type": "aws_subnet",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/vpc:aws_thing.from_file",
+      "unit": "live/env/vpc",
+      "module": "",
+      "ref": "aws_thing.from_file",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "live/env/vpc/(generated)/from_file.tf:1",
+      "type": "aws_thing",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/vpc:aws_vpc.this",
+      "unit": "live/env/vpc",
+      "module": "",
+      "ref": "aws_vpc.this",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:2",
+      "type": "aws_vpc",
+      "provider_prefix": "aws"
+    },
+    {
+      "id": "live/env/vpc:output.subnet_ids",
+      "unit": "live/env/vpc",
+      "module": "",
+      "ref": "output.subnet_ids",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:5"
+    },
+    {
+      "id": "live/env/vpc:output.vpc_id",
+      "unit": "live/env/vpc",
+      "module": "",
+      "ref": "output.vpc_id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:4"
+    },
+    {
+      "id": "live/env/vpc:terragrunt.local.env",
+      "unit": "live/env/vpc",
+      "module": "terragrunt",
+      "ref": "local.env",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:3"
+    },
+    {
+      "id": "live/env/vpc:terragrunt.local.env_vars",
+      "unit": "live/env/vpc",
+      "module": "terragrunt",
+      "ref": "local.env_vars",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:2"
+    },
+    {
+      "id": "live/env/vpc:terragrunt.local.modules_dir",
+      "unit": "live/env/vpc",
+      "module": "terragrunt",
+      "ref": "local.modules_dir",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "root.hcl:4"
+    },
+    {
+      "id": "live/env/vpc:terragrunt.other-channels",
+      "unit": "live/env/vpc",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/vpc"
+    },
+    {
+      "id": "live/env/vpc:terragrunt.terraform.source",
+      "unit": "live/env/vpc",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/env/vpc/terragrunt.hcl:5"
+    },
+    {
+      "id": "live/env/vpc:var.cidr",
+      "unit": "live/env/vpc",
+      "module": "",
+      "ref": "var.cidr",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "modules/vpc/main.tf:1"
+    }
+  ],
+  "edges": [
+    {
+      "dependency": "live/env/after-broken:terragrunt.dependency.b",
+      "dependent": "live/env/after-broken:var.vpc_id",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/after-broken:terragrunt.terraform.source",
+      "dependent": "live/env/after-broken:aws_elasticache_subnet_group.c",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/after-broken:terragrunt.terraform.source",
+      "dependent": "live/env/after-broken:aws_instance.app",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/after-broken:terragrunt.terraform.source",
+      "dependent": "live/env/after-broken:aws_security_group.app",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/after-broken:terragrunt.terraform.source",
+      "dependent": "live/env/after-broken:aws_thing.named",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/after-broken:terragrunt.terraform.source",
+      "dependent": "live/env/after-broken:var.cache_subnets",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/after-broken:terragrunt.terraform.source",
+      "dependent": "live/env/after-broken:var.name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/after-broken:terragrunt.terraform.source",
+      "dependent": "live/env/after-broken:var.subnet_ids",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/after-broken:terragrunt.terraform.source",
+      "dependent": "live/env/after-broken:var.vpc_id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/after-broken:var.cache_subnets",
+      "dependent": "live/env/after-broken:aws_elasticache_subnet_group.c",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/after-broken:var.name",
+      "dependent": "live/env/after-broken:aws_thing.named",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/after-broken:var.subnet_ids",
+      "dependent": "live/env/after-broken:aws_instance.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/after-broken:var.vpc_id",
+      "dependent": "live/env/after-broken:aws_security_group.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/app:terragrunt.dependency.vpc",
+      "dependent": "live/env/app:var.name",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/app:terragrunt.dependency.vpc",
+      "dependent": "live/env/app:var.subnet_ids",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/app:terragrunt.dependency.vpc",
+      "dependent": "live/env/app:var.vpc_id",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/app:terragrunt.local.env_vars",
+      "dependent": "live/env/app:terragrunt.local.env",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/app:terragrunt.local.net",
+      "dependent": "live/env/app:var.cache_subnets",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/app:terragrunt.terraform.source",
+      "dependent": "live/env/app:aws_elasticache_subnet_group.c",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/app:terragrunt.terraform.source",
+      "dependent": "live/env/app:aws_instance.app",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/app:terragrunt.terraform.source",
+      "dependent": "live/env/app:aws_security_group.app",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/app:terragrunt.terraform.source",
+      "dependent": "live/env/app:aws_thing.from_file",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/app:terragrunt.terraform.source",
+      "dependent": "live/env/app:aws_thing.named",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/app:terragrunt.terraform.source",
+      "dependent": "live/env/app:var.cache_subnets",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/app:terragrunt.terraform.source",
+      "dependent": "live/env/app:var.name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/app:terragrunt.terraform.source",
+      "dependent": "live/env/app:var.subnet_ids",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/app:terragrunt.terraform.source",
+      "dependent": "live/env/app:var.vpc_id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/app:var.cache_subnets",
+      "dependent": "live/env/app:aws_elasticache_subnet_group.c",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/app:var.name",
+      "dependent": "live/env/app:aws_thing.named",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/app:var.subnet_ids",
+      "dependent": "live/env/app:aws_instance.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/app:var.vpc_id",
+      "dependent": "live/env/app:aws_security_group.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/broken:unit.unreadable",
+      "dependent": "live/env/after-broken:var.vpc_id",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/gen-dep:aws_subnet.a",
+      "dependent": "live/env/gen-dep:output.subnet_ids",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/gen-dep:aws_vpc.this",
+      "dependent": "live/env/gen-dep:aws_subnet.a",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/gen-dep:aws_vpc.this",
+      "dependent": "live/env/gen-dep:output.vpc_id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/gen-dep:terragrunt.dependency.vpc",
+      "dependent": "live/env/gen-dep:aws_ssm_parameter.cfg",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/gen-dep:terragrunt.terraform.source",
+      "dependent": "live/env/gen-dep:aws_ssm_parameter.cfg",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/gen-dep:terragrunt.terraform.source",
+      "dependent": "live/env/gen-dep:aws_subnet.a",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/gen-dep:terragrunt.terraform.source",
+      "dependent": "live/env/gen-dep:aws_vpc.this",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/gen-dep:terragrunt.terraform.source",
+      "dependent": "live/env/gen-dep:output.subnet_ids",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/gen-dep:terragrunt.terraform.source",
+      "dependent": "live/env/gen-dep:output.vpc_id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/gen-dep:terragrunt.terraform.source",
+      "dependent": "live/env/gen-dep:var.cidr",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/gen-dep:var.cidr",
+      "dependent": "live/env/gen-dep:aws_vpc.this",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/gen:aws_subnet.a",
+      "dependent": "live/env/gen:output.subnet_ids",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/gen:aws_vpc.this",
+      "dependent": "live/env/gen:aws_subnet.a",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/gen:aws_vpc.this",
+      "dependent": "live/env/gen:aws_thing.from_file",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/gen:aws_vpc.this",
+      "dependent": "live/env/gen:aws_thing.gen",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/gen:aws_vpc.this",
+      "dependent": "live/env/gen:output.vpc_id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/gen:terragrunt.local.env_vars",
+      "dependent": "live/env/gen:terragrunt.local.env",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/gen:terragrunt.terraform.source",
+      "dependent": "live/env/gen:aws_subnet.a",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/gen:terragrunt.terraform.source",
+      "dependent": "live/env/gen:aws_thing.from_file",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/gen:terragrunt.terraform.source",
+      "dependent": "live/env/gen:aws_thing.gen",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/gen:terragrunt.terraform.source",
+      "dependent": "live/env/gen:aws_vpc.this",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/gen:terragrunt.terraform.source",
+      "dependent": "live/env/gen:output.subnet_ids",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/gen:terragrunt.terraform.source",
+      "dependent": "live/env/gen:output.vpc_id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/gen:terragrunt.terraform.source",
+      "dependent": "live/env/gen:var.cidr",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/gen:var.cidr",
+      "dependent": "live/env/gen:aws_vpc.this",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/inc-src:aws_subnet.a",
+      "dependent": "live/env/inc-src:output.subnet_ids",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/inc-src:aws_vpc.this",
+      "dependent": "live/env/inc-src:aws_subnet.a",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/inc-src:aws_vpc.this",
+      "dependent": "live/env/inc-src:aws_thing.from_file",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/inc-src:aws_vpc.this",
+      "dependent": "live/env/inc-src:output.vpc_id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/inc-src:terragrunt.local.env_vars",
+      "dependent": "live/env/inc-src:terragrunt.local.env",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/inc-src:terragrunt.local.modules_dir",
+      "dependent": "live/env/inc-src:terragrunt.local.mods",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/inc-src:terragrunt.terraform.source",
+      "dependent": "live/env/inc-src:aws_subnet.a",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/inc-src:terragrunt.terraform.source",
+      "dependent": "live/env/inc-src:aws_thing.from_file",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/inc-src:terragrunt.terraform.source",
+      "dependent": "live/env/inc-src:aws_vpc.this",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/inc-src:terragrunt.terraform.source",
+      "dependent": "live/env/inc-src:output.subnet_ids",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/inc-src:terragrunt.terraform.source",
+      "dependent": "live/env/inc-src:output.vpc_id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/inc-src:terragrunt.terraform.source",
+      "dependent": "live/env/inc-src:var.cidr",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/inc-src:var.cidr",
+      "dependent": "live/env/inc-src:aws_vpc.this",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:terragrunt.dependency.vpc",
+      "dependent": "live/env/parent-dir:var.vpc_id",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:terragrunt.dependency.vpc2",
+      "dependent": "live/env/parent-dir:var.cache_subnets",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:terragrunt.local.env_vars",
+      "dependent": "live/env/parent-dir:terragrunt.local.env",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:terragrunt.terraform.source",
+      "dependent": "live/env/parent-dir:aws_elasticache_subnet_group.c",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:terragrunt.terraform.source",
+      "dependent": "live/env/parent-dir:aws_instance.app",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:terragrunt.terraform.source",
+      "dependent": "live/env/parent-dir:aws_security_group.app",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:terragrunt.terraform.source",
+      "dependent": "live/env/parent-dir:aws_thing.from_file",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:terragrunt.terraform.source",
+      "dependent": "live/env/parent-dir:aws_thing.named",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:terragrunt.terraform.source",
+      "dependent": "live/env/parent-dir:var.cache_subnets",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:terragrunt.terraform.source",
+      "dependent": "live/env/parent-dir:var.name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:terragrunt.terraform.source",
+      "dependent": "live/env/parent-dir:var.subnet_ids",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:terragrunt.terraform.source",
+      "dependent": "live/env/parent-dir:var.vpc_id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:var.cache_subnets",
+      "dependent": "live/env/parent-dir:aws_elasticache_subnet_group.c",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:var.name",
+      "dependent": "live/env/parent-dir:aws_thing.named",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:var.subnet_ids",
+      "dependent": "live/env/parent-dir:aws_instance.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/parent-dir:var.vpc_id",
+      "dependent": "live/env/parent-dir:aws_security_group.app",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:aws_subnet.a",
+      "dependent": "live/env/vpc:output.subnet_ids",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:aws_vpc.this",
+      "dependent": "live/env/vpc:aws_subnet.a",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:aws_vpc.this",
+      "dependent": "live/env/vpc:aws_thing.from_file",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:aws_vpc.this",
+      "dependent": "live/env/vpc:output.vpc_id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:output.subnet_ids",
+      "dependent": "live/env/app:var.cache_subnets",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:output.subnet_ids",
+      "dependent": "live/env/app:var.subnet_ids",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:output.subnet_ids",
+      "dependent": "live/env/parent-dir:var.cache_subnets",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:output.vpc_id",
+      "dependent": "live/env/app:var.name",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:output.vpc_id",
+      "dependent": "live/env/app:var.vpc_id",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:output.vpc_id",
+      "dependent": "live/env/gen-dep:aws_ssm_parameter.cfg",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:output.vpc_id",
+      "dependent": "live/env/parent-dir:var.vpc_id",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:terragrunt.local.env_vars",
+      "dependent": "live/env/vpc:terragrunt.local.env",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:terragrunt.terraform.source",
+      "dependent": "live/env/vpc:aws_subnet.a",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:terragrunt.terraform.source",
+      "dependent": "live/env/vpc:aws_thing.from_file",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:terragrunt.terraform.source",
+      "dependent": "live/env/vpc:aws_vpc.this",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:terragrunt.terraform.source",
+      "dependent": "live/env/vpc:output.subnet_ids",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:terragrunt.terraform.source",
+      "dependent": "live/env/vpc:output.vpc_id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:terragrunt.terraform.source",
+      "dependent": "live/env/vpc:var.cidr",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/env/vpc:var.cidr",
+      "dependent": "live/env/vpc:aws_vpc.this",
+      "reasons": [
+        "reference"
+      ]
+    }
+  ],
+  "widenings": [
+    {
+      "at": "live/env/after-broken:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 8
+    },
+    {
+      "at": "live/env/app:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 9
+    },
+    {
+      "at": "live/env/broken:unit.unreadable",
+      "why": "unit could not be read: terraform.source: live/env/broken/terragrunt.hcl:2,15-22: Call to unknown function; There is no function named \"get_env\".",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/env/gen-bad:unit.unreadable",
+      "why": "unit could not be read: generate [extra]: contents: live/env/gen-bad/terragrunt.hcl:8,57-64: Call to unknown function; There is no function named \"run_cmd\".",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/env/gen-cond:unit.unreadable",
+      "why": "unit could not be read: generate [cfg]: contents: live/env/gen-cond/terragrunt.hcl:12: unknown dependency decides the structure",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/env/gen-dep:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 6
+    },
+    {
+      "at": "live/env/gen:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 7
+    },
+    {
+      "at": "live/env/inc-src:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 6
+    },
+    {
+      "at": "live/env/parent-dir:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 9
+    },
+    {
+      "at": "live/env/try-local:unit.unreadable",
+      "why": "unit could not be read: dependency \"vpc\": config_path: live/env/try-local/terragrunt.hcl:8: not a static string",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/env/unknown-include:unit.unreadable",
+      "why": "unit could not be read: include path: live/env/unknown-include/terragrunt.hcl:2,13-20: Call to unknown function; There is no function named \"get_env\".",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/env/vpc:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 6
+    }
+  ],
+  "unresolved": [
+    {
+      "node": "live/env/app:aws_thing.from_file",
+      "references": [
+        "live/env/app:aws_vpc.this"
+      ]
+    },
+    {
+      "node": "live/env/parent-dir:aws_thing.from_file",
+      "references": [
+        "live/env/parent-dir:aws_vpc.this"
+      ]
+    }
+  ],
+  "unreadable_units": [
+    {
+      "unit": "live/env/broken",
+      "error": "terraform.source: live/env/broken/terragrunt.hcl:2,15-22: Call to unknown function; There is no function named \"get_env\".",
+      "dependencies_known": true
+    },
+    {
+      "unit": "live/env/gen-bad",
+      "error": "generate [extra]: contents: live/env/gen-bad/terragrunt.hcl:8,57-64: Call to unknown function; There is no function named \"run_cmd\".",
+      "dependencies_known": true
+    },
+    {
+      "unit": "live/env/gen-cond",
+      "error": "generate [cfg]: contents: live/env/gen-cond/terragrunt.hcl:12: unknown dependency decides the structure",
+      "dependencies_known": true
+    },
+    {
+      "unit": "live/env/try-local",
+      "error": "dependency \"vpc\": config_path: live/env/try-local/terragrunt.hcl:8: not a static string",
+      "dependencies_known": false
+    },
+    {
+      "unit": "live/env/unknown-include",
+      "error": "include path: live/env/unknown-include/terragrunt.hcl:2,13-20: Call to unknown function; There is no function named \"get_env\".",
+      "dependencies_known": false
+    }
+  ],
+  "not_read": [],
+  "advisory": "advisory: value-coupled references, external code and drift are not modelled"
+}

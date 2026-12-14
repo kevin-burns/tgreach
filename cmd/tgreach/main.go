@@ -10,6 +10,8 @@
 //	   plan.json = `terraform show -json <planfile>` of that unit)
 //	tgreach reach --live|--root <dir> [--all-kinds]   (JSON: every resource/data address -> its blast, for oracles)
 //	tgreach blast|stats --root <dir> ...   (one Terraform root module, unit name "root")
+//	tgreach graph --live|--root <dir> --json [--units-only]   (the whole graph, schema in
+//	  docs/graph-json.md, for tools that draw or query it)
 //
 // A seed is a node as the report prints it, e.g. network:var.subnets or
 // app:module.subnet.aws_subnet.this. The output is ADVISORY: references carried by values
@@ -27,7 +29,7 @@ import (
 
 	"github.com/kevin-burns/tgreach/internal/gitrev"
 	"github.com/kevin-burns/tgreach/internal/graph"
-	"github.com/kevin-burns/tgreach/internal/hclread"
+	"github.com/kevin-burns/tgreach/internal/graphjson"
 	"github.com/kevin-burns/tgreach/internal/planread"
 	"github.com/kevin-burns/tgreach/internal/tgread"
 
@@ -90,7 +92,7 @@ func run() {
 		return
 	}
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: tgreach affected|blast|stats|reach|version [flags]; see the README")
+		fmt.Fprintln(os.Stderr, "usage: tgreach affected|blast|graph|stats|reach|version [flags]; see the README")
 		os.Exit(2)
 	}
 	fs := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
@@ -109,6 +111,7 @@ func run() {
 	asMarkdown := fs.Bool("markdown", false, "affected, blast: print a GitHub PR comment (markdown) instead of text")
 	exitCode := fs.Bool("exit-code", false, "affected, blast: exit 0 when nothing is downstream, 4 when units are, 5 when some cannot be ruled out or read")
 	allKinds := fs.Bool("all-kinds", false, "reach: every node (variables, locals, outputs, providers...), not only resources and data")
+	unitsOnly := fs.Bool("units-only", false, "graph: units and their dependencies only, no nodes or edges")
 	_ = fs.Parse(os.Args[2:])
 
 	opts := tgread.Options{SourceMap: map[string]string{}}
@@ -123,6 +126,16 @@ func run() {
 	dir := *live
 	if *root != "" {
 		dir = *root
+	}
+	if os.Args[1] == "graph" {
+		if !*asJSON {
+			fmt.Fprintln(os.Stderr, "error: graph writes JSON only: pass --json")
+			os.Exit(2)
+		}
+		if *since != "" || *until != "" {
+			fmt.Fprintln(os.Stderr, "error: graph exports one tree: --since and --until do not apply")
+			os.Exit(2)
+		}
 	}
 	newDir := dir
 	if *until != "" {
@@ -162,6 +175,16 @@ func run() {
 		}
 	}
 	switch os.Args[1] {
+	case "graph":
+		input := "live"
+		if *root != "" {
+			input = "root"
+		}
+		doc := graphjson.Build(g, res, graphjson.Options{Base: dir, Input: input, UnitsOnly: *unitsOnly, Version: version})
+		if err := graphjson.Write(os.Stdout, doc); err != nil {
+			fmt.Fprintln(os.Stderr, "error:", err)
+			os.Exit(1)
+		}
 	case "stats":
 		n := len(g.Nodes(nil))
 		fmt.Printf("units %d (unreadable %d), nodes %d, edges %d, unresolved-referring nodes %d\n", len(res.Units), len(res.Failed), n, g.EdgeCount(), len(g.Unresolved()))
@@ -487,10 +510,6 @@ func load(isRoot bool, dir string, opts tgread.Options) (*graph.Graph, tgread.Re
 		res, err := tgread.LoadWith(g, dir, opts)
 		return g, res, err
 	}
-	r, err := hclread.LoadModule(g, "root", dir, nil)
-	res := tgread.Result{Units: []string{"root"}, Moved: r.Moved}
-	for _, m := range r.Missing {
-		res.Missing = append(res.Missing, "root: "+m)
-	}
+	res, err := tgread.LoadRoot(g, dir)
 	return g, res, err
 }

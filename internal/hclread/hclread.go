@@ -43,6 +43,15 @@ type Result struct {
 	// local source directory does not exist ("module.a: ../x"; Terraform itself would fail on
 	// them) and configuration files in a syntax we do not parse (.tf.json, .tofu).
 	Missing []string
+	// Calls: every module call read, with its source.
+	Calls []Call
+}
+
+// Call is a module call and where its source was found.
+type Call struct {
+	ID     graph.ID // the module call node
+	Source string   // the source argument as written ("" when it is not a literal string)
+	Dir    string   // the absolute directory read for it; "" when none was (an opaque node)
 }
 
 // Extra is configuration that is not in the module's own files but belongs to it, e.g. a
@@ -85,7 +94,7 @@ func LoadModuleWith(g *graph.Graph, unit, dir string, extra []Extra, opts ReadOp
 	if err := l.module(dir, "", extra, nil); err != nil {
 		return Result{}, err
 	}
-	return Result{Moved: l.moved, Missing: l.missing}, nil
+	return Result{Moved: l.moved, Missing: l.missing, Calls: l.calls}, nil
 }
 
 type loader struct {
@@ -97,6 +106,7 @@ type loader struct {
 	moved     []Moved
 	installed map[string]string // module key ("net.sub") -> directory, from modules.json
 	missing   []string
+	calls     []Call
 	srcs      map[string][]byte // file name (as in ranges) -> contents, for content hashes
 	// module call path -> provider name in the child ("aws", "aws.east") -> the parent's
 	// configuration passed to it (module "x" { providers = { aws = aws.remote } })
@@ -343,12 +353,22 @@ func (l *loader) module(dir, module string, extra []Extra, call *callSite) error
 				// Broken reference (Terraform would fail too): opaque and reported, so one bad
 				// call does not hide the rest of the root.
 				l.missing = append(l.missing, join(module, "module."+name)+": "+src)
+				l.calls = append(l.calls, Call{ID: l.id(module, "module."+name), Source: src})
 				opaque[name] = true
 				l.g.Widen(l.id(module, "module."+name), nil, "local module source does not exist: "+src+"; treated as one opaque node")
 				continue
 			}
 		} else if d, ok := l.installed[manifestKey(child)]; ok {
 			childDir = d // remote source installed by init
+		}
+		if childDir == "" {
+			l.calls = append(l.calls, Call{ID: l.id(module, "module."+name), Source: src})
+		} else {
+			abs, err := filepath.Abs(childDir)
+			if err != nil {
+				return err
+			}
+			l.calls = append(l.calls, Call{ID: l.id(module, "module."+name), Source: src, Dir: abs})
 		}
 		if childDir != "" {
 			if err := l.module(childDir, child, nil, newCallSite(c, scope)); err != nil {

@@ -1,0 +1,1302 @@
+{
+  "schema_version": 1,
+  "tgreach_version": "test",
+  "input": "live",
+  "level": "node",
+  "units": [
+    {
+      "name": "live/a",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/after-paths",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/after-remote",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/badmod-far",
+      "readable": false,
+      "source": "../../badmod",
+      "source_dir": "badmod"
+    },
+    {
+      "name": "live/badmod-near",
+      "readable": false,
+      "source": "../../badmod",
+      "source_dir": "badmod"
+    },
+    {
+      "name": "live/broken",
+      "readable": false
+    },
+    {
+      "name": "live/data",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/paths",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/reads",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/remote-far",
+      "readable": false,
+      "source": "git::https://example.com/acme/mods.git//x?ref=v1"
+    },
+    {
+      "name": "live/remote-near",
+      "readable": false,
+      "source": "git::https://example.com/acme/mods.git//x?ref=v1"
+    },
+    {
+      "name": "live/skip",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/unused",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    },
+    {
+      "name": "live/z",
+      "readable": true,
+      "source": "../../mod",
+      "source_dir": "mod"
+    }
+  ],
+  "unit_dependencies": [
+    {
+      "dependent": "live/after-paths",
+      "dependency": "live/paths",
+      "ordering_only": false
+    },
+    {
+      "dependent": "live/after-remote",
+      "dependency": "live/remote-near",
+      "ordering_only": false
+    },
+    {
+      "dependent": "live/badmod-far",
+      "dependency": "live/z",
+      "ordering_only": true
+    },
+    {
+      "dependent": "live/badmod-near",
+      "dependency": "live/a",
+      "ordering_only": true
+    },
+    {
+      "dependent": "live/data",
+      "dependency": "live/a",
+      "ordering_only": false
+    },
+    {
+      "dependent": "live/paths",
+      "dependency": "live/a",
+      "ordering_only": true
+    },
+    {
+      "dependent": "live/reads",
+      "dependency": "live/a",
+      "ordering_only": false
+    },
+    {
+      "dependent": "live/remote-far",
+      "dependency": "live/z",
+      "ordering_only": true
+    },
+    {
+      "dependent": "live/remote-near",
+      "dependency": "live/a",
+      "ordering_only": true
+    },
+    {
+      "dependent": "live/skip",
+      "dependency": "live/a",
+      "ordering_only": true
+    },
+    {
+      "dependent": "live/unused",
+      "dependency": "live/a",
+      "ordering_only": false
+    }
+  ],
+  "nodes": [
+    {
+      "id": "live/a:output.id",
+      "unit": "live/a",
+      "module": "",
+      "ref": "output.id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:3"
+    },
+    {
+      "id": "live/a:output.name",
+      "unit": "live/a",
+      "module": "",
+      "ref": "output.name",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:4"
+    },
+    {
+      "id": "live/a:terraform_data.r",
+      "unit": "live/a",
+      "module": "",
+      "ref": "terraform_data.r",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "mod/main.tf:2",
+      "type": "terraform_data",
+      "provider_prefix": "terraform"
+    },
+    {
+      "id": "live/a:terragrunt.other-channels",
+      "unit": "live/a",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/a"
+    },
+    {
+      "id": "live/a:terragrunt.terraform.source",
+      "unit": "live/a",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/a/terragrunt.hcl:1"
+    },
+    {
+      "id": "live/a:var.x",
+      "unit": "live/a",
+      "module": "",
+      "ref": "var.x",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "mod/main.tf:1"
+    },
+    {
+      "id": "live/after-paths:output.id",
+      "unit": "live/after-paths",
+      "module": "",
+      "ref": "output.id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:3"
+    },
+    {
+      "id": "live/after-paths:output.name",
+      "unit": "live/after-paths",
+      "module": "",
+      "ref": "output.name",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:4"
+    },
+    {
+      "id": "live/after-paths:terraform_data.r",
+      "unit": "live/after-paths",
+      "module": "",
+      "ref": "terraform_data.r",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "mod/main.tf:2",
+      "type": "terraform_data",
+      "provider_prefix": "terraform"
+    },
+    {
+      "id": "live/after-paths:terragrunt.dependency.p",
+      "unit": "live/after-paths",
+      "module": "terragrunt",
+      "ref": "dependency.p",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/after-paths/terragrunt.hcl:2"
+    },
+    {
+      "id": "live/after-paths:terragrunt.other-channels",
+      "unit": "live/after-paths",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/after-paths"
+    },
+    {
+      "id": "live/after-paths:terragrunt.terraform.source",
+      "unit": "live/after-paths",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/after-paths/terragrunt.hcl:1"
+    },
+    {
+      "id": "live/after-paths:var.x",
+      "unit": "live/after-paths",
+      "module": "",
+      "ref": "var.x",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "mod/main.tf:1"
+    },
+    {
+      "id": "live/after-remote:output.id",
+      "unit": "live/after-remote",
+      "module": "",
+      "ref": "output.id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:3"
+    },
+    {
+      "id": "live/after-remote:output.name",
+      "unit": "live/after-remote",
+      "module": "",
+      "ref": "output.name",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:4"
+    },
+    {
+      "id": "live/after-remote:terraform_data.r",
+      "unit": "live/after-remote",
+      "module": "",
+      "ref": "terraform_data.r",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "mod/main.tf:2",
+      "type": "terraform_data",
+      "provider_prefix": "terraform"
+    },
+    {
+      "id": "live/after-remote:terragrunt.dependency.r",
+      "unit": "live/after-remote",
+      "module": "terragrunt",
+      "ref": "dependency.r",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/after-remote/terragrunt.hcl:2"
+    },
+    {
+      "id": "live/after-remote:terragrunt.other-channels",
+      "unit": "live/after-remote",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/after-remote"
+    },
+    {
+      "id": "live/after-remote:terragrunt.terraform.source",
+      "unit": "live/after-remote",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/after-remote/terragrunt.hcl:1"
+    },
+    {
+      "id": "live/after-remote:var.x",
+      "unit": "live/after-remote",
+      "module": "",
+      "ref": "var.x",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "mod/main.tf:1"
+    },
+    {
+      "id": "live/badmod-far:unit.unreadable",
+      "unit": "live/badmod-far",
+      "module": "",
+      "ref": "unit.unreadable",
+      "kind": "placeholder",
+      "layer": "terraform",
+      "placeholder": "unreadable_unit"
+    },
+    {
+      "id": "live/badmod-near:unit.unreadable",
+      "unit": "live/badmod-near",
+      "module": "",
+      "ref": "unit.unreadable",
+      "kind": "placeholder",
+      "layer": "terraform",
+      "placeholder": "unreadable_unit"
+    },
+    {
+      "id": "live/broken:unit.unreadable",
+      "unit": "live/broken",
+      "module": "",
+      "ref": "unit.unreadable",
+      "kind": "placeholder",
+      "layer": "terraform",
+      "placeholder": "unreadable_unit"
+    },
+    {
+      "id": "live/data:output.id",
+      "unit": "live/data",
+      "module": "",
+      "ref": "output.id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:3"
+    },
+    {
+      "id": "live/data:output.name",
+      "unit": "live/data",
+      "module": "",
+      "ref": "output.name",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:4"
+    },
+    {
+      "id": "live/data:terraform_data.r",
+      "unit": "live/data",
+      "module": "",
+      "ref": "terraform_data.r",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "mod/main.tf:2",
+      "type": "terraform_data",
+      "provider_prefix": "terraform"
+    },
+    {
+      "id": "live/data:terragrunt.dependency.a",
+      "unit": "live/data",
+      "module": "terragrunt",
+      "ref": "dependency.a",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/data/terragrunt.hcl:2"
+    },
+    {
+      "id": "live/data:terragrunt.other-channels",
+      "unit": "live/data",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/data"
+    },
+    {
+      "id": "live/data:terragrunt.terraform.source",
+      "unit": "live/data",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/data/terragrunt.hcl:1"
+    },
+    {
+      "id": "live/data:var.x",
+      "unit": "live/data",
+      "module": "",
+      "ref": "var.x",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "mod/main.tf:1"
+    },
+    {
+      "id": "live/paths:output.id",
+      "unit": "live/paths",
+      "module": "",
+      "ref": "output.id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:3"
+    },
+    {
+      "id": "live/paths:output.name",
+      "unit": "live/paths",
+      "module": "",
+      "ref": "output.name",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:4"
+    },
+    {
+      "id": "live/paths:terraform_data.r",
+      "unit": "live/paths",
+      "module": "",
+      "ref": "terraform_data.r",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "mod/main.tf:2",
+      "type": "terraform_data",
+      "provider_prefix": "terraform"
+    },
+    {
+      "id": "live/paths:terragrunt.other-channels",
+      "unit": "live/paths",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/paths"
+    },
+    {
+      "id": "live/paths:terragrunt.terraform.source",
+      "unit": "live/paths",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/paths/terragrunt.hcl:1"
+    },
+    {
+      "id": "live/paths:var.x",
+      "unit": "live/paths",
+      "module": "",
+      "ref": "var.x",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "mod/main.tf:1"
+    },
+    {
+      "id": "live/reads:output.id",
+      "unit": "live/reads",
+      "module": "",
+      "ref": "output.id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:3"
+    },
+    {
+      "id": "live/reads:output.name",
+      "unit": "live/reads",
+      "module": "",
+      "ref": "output.name",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:4"
+    },
+    {
+      "id": "live/reads:terraform_data.r",
+      "unit": "live/reads",
+      "module": "",
+      "ref": "terraform_data.r",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "mod/main.tf:2",
+      "type": "terraform_data",
+      "provider_prefix": "terraform"
+    },
+    {
+      "id": "live/reads:terragrunt.local.c",
+      "unit": "live/reads",
+      "module": "terragrunt",
+      "ref": "local.c",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/reads/terragrunt.hcl:2"
+    },
+    {
+      "id": "live/reads:terragrunt.other-channels",
+      "unit": "live/reads",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/reads"
+    },
+    {
+      "id": "live/reads:terragrunt.terraform.source",
+      "unit": "live/reads",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/reads/terragrunt.hcl:1"
+    },
+    {
+      "id": "live/reads:var.x",
+      "unit": "live/reads",
+      "module": "",
+      "ref": "var.x",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "mod/main.tf:1"
+    },
+    {
+      "id": "live/remote-far:unit.unreadable",
+      "unit": "live/remote-far",
+      "module": "",
+      "ref": "unit.unreadable",
+      "kind": "placeholder",
+      "layer": "terraform",
+      "placeholder": "unreadable_unit"
+    },
+    {
+      "id": "live/remote-near:unit.unreadable",
+      "unit": "live/remote-near",
+      "module": "",
+      "ref": "unit.unreadable",
+      "kind": "placeholder",
+      "layer": "terraform",
+      "placeholder": "unreadable_unit"
+    },
+    {
+      "id": "live/skip:output.id",
+      "unit": "live/skip",
+      "module": "",
+      "ref": "output.id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:3"
+    },
+    {
+      "id": "live/skip:output.name",
+      "unit": "live/skip",
+      "module": "",
+      "ref": "output.name",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:4"
+    },
+    {
+      "id": "live/skip:terraform_data.r",
+      "unit": "live/skip",
+      "module": "",
+      "ref": "terraform_data.r",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "mod/main.tf:2",
+      "type": "terraform_data",
+      "provider_prefix": "terraform"
+    },
+    {
+      "id": "live/skip:terragrunt.dependency.a",
+      "unit": "live/skip",
+      "module": "terragrunt",
+      "ref": "dependency.a",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/skip/terragrunt.hcl:2"
+    },
+    {
+      "id": "live/skip:terragrunt.other-channels",
+      "unit": "live/skip",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/skip"
+    },
+    {
+      "id": "live/skip:terragrunt.terraform.source",
+      "unit": "live/skip",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/skip/terragrunt.hcl:1"
+    },
+    {
+      "id": "live/skip:var.x",
+      "unit": "live/skip",
+      "module": "",
+      "ref": "var.x",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "mod/main.tf:1"
+    },
+    {
+      "id": "live/unused:output.id",
+      "unit": "live/unused",
+      "module": "",
+      "ref": "output.id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:3"
+    },
+    {
+      "id": "live/unused:output.name",
+      "unit": "live/unused",
+      "module": "",
+      "ref": "output.name",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:4"
+    },
+    {
+      "id": "live/unused:terraform_data.r",
+      "unit": "live/unused",
+      "module": "",
+      "ref": "terraform_data.r",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "mod/main.tf:2",
+      "type": "terraform_data",
+      "provider_prefix": "terraform"
+    },
+    {
+      "id": "live/unused:terragrunt.dependency.a",
+      "unit": "live/unused",
+      "module": "terragrunt",
+      "ref": "dependency.a",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/unused/terragrunt.hcl:2"
+    },
+    {
+      "id": "live/unused:terragrunt.other-channels",
+      "unit": "live/unused",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/unused"
+    },
+    {
+      "id": "live/unused:terragrunt.terraform.source",
+      "unit": "live/unused",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/unused/terragrunt.hcl:1"
+    },
+    {
+      "id": "live/unused:var.x",
+      "unit": "live/unused",
+      "module": "",
+      "ref": "var.x",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "mod/main.tf:1"
+    },
+    {
+      "id": "live/z:output.id",
+      "unit": "live/z",
+      "module": "",
+      "ref": "output.id",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:3"
+    },
+    {
+      "id": "live/z:output.name",
+      "unit": "live/z",
+      "module": "",
+      "ref": "output.name",
+      "kind": "output",
+      "layer": "terraform",
+      "pos": "mod/main.tf:4"
+    },
+    {
+      "id": "live/z:terraform_data.r",
+      "unit": "live/z",
+      "module": "",
+      "ref": "terraform_data.r",
+      "kind": "resource",
+      "layer": "terraform",
+      "pos": "mod/main.tf:2",
+      "type": "terraform_data",
+      "provider_prefix": "terraform"
+    },
+    {
+      "id": "live/z:terragrunt.other-channels",
+      "unit": "live/z",
+      "module": "terragrunt",
+      "ref": "other-channels",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/z"
+    },
+    {
+      "id": "live/z:terragrunt.terraform.source",
+      "unit": "live/z",
+      "module": "terragrunt",
+      "ref": "terraform.source",
+      "kind": "local",
+      "layer": "terragrunt",
+      "pos": "live/z/terragrunt.hcl:1"
+    },
+    {
+      "id": "live/z:var.x",
+      "unit": "live/z",
+      "module": "",
+      "ref": "var.x",
+      "kind": "variable",
+      "layer": "terraform",
+      "pos": "mod/main.tf:1"
+    }
+  ],
+  "edges": [
+    {
+      "dependency": "live/a:output.id",
+      "dependent": "live/data:var.x",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/a:output.name",
+      "dependent": "live/reads:var.x",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/a:output.name",
+      "dependent": "live/skip:var.x",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/a:terraform_data.r",
+      "dependent": "live/a:output.id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/a:terragrunt.terraform.source",
+      "dependent": "live/a:output.id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/a:terragrunt.terraform.source",
+      "dependent": "live/a:output.name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/a:terragrunt.terraform.source",
+      "dependent": "live/a:terraform_data.r",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/a:terragrunt.terraform.source",
+      "dependent": "live/a:var.x",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/a:var.x",
+      "dependent": "live/a:terraform_data.r",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/after-paths:terraform_data.r",
+      "dependent": "live/after-paths:output.id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/after-paths:terragrunt.dependency.p",
+      "dependent": "live/after-paths:var.x",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/after-paths:terragrunt.terraform.source",
+      "dependent": "live/after-paths:output.id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/after-paths:terragrunt.terraform.source",
+      "dependent": "live/after-paths:output.name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/after-paths:terragrunt.terraform.source",
+      "dependent": "live/after-paths:terraform_data.r",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/after-paths:terragrunt.terraform.source",
+      "dependent": "live/after-paths:var.x",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/after-paths:var.x",
+      "dependent": "live/after-paths:terraform_data.r",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/after-remote:terraform_data.r",
+      "dependent": "live/after-remote:output.id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/after-remote:terragrunt.dependency.r",
+      "dependent": "live/after-remote:var.x",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/after-remote:terragrunt.terraform.source",
+      "dependent": "live/after-remote:output.id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/after-remote:terragrunt.terraform.source",
+      "dependent": "live/after-remote:output.name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/after-remote:terragrunt.terraform.source",
+      "dependent": "live/after-remote:terraform_data.r",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/after-remote:terragrunt.terraform.source",
+      "dependent": "live/after-remote:var.x",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/after-remote:var.x",
+      "dependent": "live/after-remote:terraform_data.r",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/data:terraform_data.r",
+      "dependent": "live/data:output.id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/data:terragrunt.dependency.a",
+      "dependent": "live/data:var.x",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/data:terragrunt.terraform.source",
+      "dependent": "live/data:output.id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/data:terragrunt.terraform.source",
+      "dependent": "live/data:output.name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/data:terragrunt.terraform.source",
+      "dependent": "live/data:terraform_data.r",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/data:terragrunt.terraform.source",
+      "dependent": "live/data:var.x",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/data:var.x",
+      "dependent": "live/data:terraform_data.r",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/paths:output.id",
+      "dependent": "live/after-paths:var.x",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/paths:terraform_data.r",
+      "dependent": "live/paths:output.id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/paths:terragrunt.terraform.source",
+      "dependent": "live/paths:output.id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/paths:terragrunt.terraform.source",
+      "dependent": "live/paths:output.name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/paths:terragrunt.terraform.source",
+      "dependent": "live/paths:terraform_data.r",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/paths:terragrunt.terraform.source",
+      "dependent": "live/paths:var.x",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/paths:var.x",
+      "dependent": "live/paths:terraform_data.r",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/reads:terraform_data.r",
+      "dependent": "live/reads:output.id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/reads:terragrunt.local.c",
+      "dependent": "live/reads:var.x",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/reads:terragrunt.terraform.source",
+      "dependent": "live/reads:output.id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/reads:terragrunt.terraform.source",
+      "dependent": "live/reads:output.name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/reads:terragrunt.terraform.source",
+      "dependent": "live/reads:terraform_data.r",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/reads:terragrunt.terraform.source",
+      "dependent": "live/reads:var.x",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/reads:var.x",
+      "dependent": "live/reads:terraform_data.r",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/remote-near:unit.unreadable",
+      "dependent": "live/after-remote:var.x",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/skip:terraform_data.r",
+      "dependent": "live/skip:output.id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/skip:terragrunt.dependency.a",
+      "dependent": "live/skip:var.x",
+      "reasons": [
+        "unit_input"
+      ]
+    },
+    {
+      "dependency": "live/skip:terragrunt.terraform.source",
+      "dependent": "live/skip:output.id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/skip:terragrunt.terraform.source",
+      "dependent": "live/skip:output.name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/skip:terragrunt.terraform.source",
+      "dependent": "live/skip:terraform_data.r",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/skip:terragrunt.terraform.source",
+      "dependent": "live/skip:var.x",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/skip:var.x",
+      "dependent": "live/skip:terraform_data.r",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/unused:terraform_data.r",
+      "dependent": "live/unused:output.id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/unused:terragrunt.terraform.source",
+      "dependent": "live/unused:output.id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/unused:terragrunt.terraform.source",
+      "dependent": "live/unused:output.name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/unused:terragrunt.terraform.source",
+      "dependent": "live/unused:terraform_data.r",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/unused:terragrunt.terraform.source",
+      "dependent": "live/unused:var.x",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/unused:var.x",
+      "dependent": "live/unused:terraform_data.r",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/z:terraform_data.r",
+      "dependent": "live/z:output.id",
+      "reasons": [
+        "reference"
+      ]
+    },
+    {
+      "dependency": "live/z:terragrunt.terraform.source",
+      "dependent": "live/z:output.id",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/z:terragrunt.terraform.source",
+      "dependent": "live/z:output.name",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/z:terragrunt.terraform.source",
+      "dependent": "live/z:terraform_data.r",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/z:terragrunt.terraform.source",
+      "dependent": "live/z:var.x",
+      "reasons": [
+        "widened"
+      ]
+    },
+    {
+      "dependency": "live/z:var.x",
+      "dependent": "live/z:terraform_data.r",
+      "reasons": [
+        "reference"
+      ]
+    }
+  ],
+  "widenings": [
+    {
+      "at": "live/a:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/after-paths:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/after-remote:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/badmod-far:unit.unreadable",
+      "why": "unit could not be read: module badmod: parse main.tf: badmod/main.tf:1,18-19: Unclosed configuration block; There is no closing brace for this block before the end of the file. This may be caused by incorrect brace nesting elsewhere in this file.",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/badmod-near:unit.unreadable",
+      "why": "unit could not be read: module badmod: parse main.tf: badmod/main.tf:1,18-19: Unclosed configuration block; There is no closing brace for this block before the end of the file. This may be caused by incorrect brace nesting elsewhere in this file.",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/broken:unit.unreadable",
+      "why": "unit could not be read: include path: live/broken/terragrunt.hcl:1,28-35: Call to unknown function; There is no function named \"get_env\".",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/data:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/paths:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/reads:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/remote-far:unit.unreadable",
+      "why": "unit could not be read: remote source \"git::https://example.com/acme/mods.git//x?ref=v1\": map \"example.com/acme/mods\" to a local clone with --source-map",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/remote-near:unit.unreadable",
+      "why": "unit could not be read: remote source \"git::https://example.com/acme/mods.git//x?ref=v1\": map \"example.com/acme/mods\" to a local clone with --source-map",
+      "reaches_nodes": 0
+    },
+    {
+      "at": "live/skip:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/unused:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    },
+    {
+      "at": "live/z:terragrunt.terraform.source",
+      "why": "terraform.source (module revision): a change to it puts the whole unit in the blast",
+      "reaches_nodes": 4
+    }
+  ],
+  "unresolved": [],
+  "unreadable_units": [
+    {
+      "unit": "live/badmod-far",
+      "error": "module badmod: parse main.tf: badmod/main.tf:1,18-19: Unclosed configuration block; There is no closing brace for this block before the end of the file. This may be caused by incorrect brace nesting elsewhere in this file.",
+      "dependencies_known": true
+    },
+    {
+      "unit": "live/badmod-near",
+      "error": "module badmod: parse main.tf: badmod/main.tf:1,18-19: Unclosed configuration block; There is no closing brace for this block before the end of the file. This may be caused by incorrect brace nesting elsewhere in this file.",
+      "dependencies_known": true
+    },
+    {
+      "unit": "live/broken",
+      "error": "include path: live/broken/terragrunt.hcl:1,28-35: Call to unknown function; There is no function named \"get_env\".",
+      "dependencies_known": false
+    },
+    {
+      "unit": "live/remote-far",
+      "error": "remote source \"git::https://example.com/acme/mods.git//x?ref=v1\": map \"example.com/acme/mods\" to a local clone with --source-map",
+      "dependencies_known": true
+    },
+    {
+      "unit": "live/remote-near",
+      "error": "remote source \"git::https://example.com/acme/mods.git//x?ref=v1\": map \"example.com/acme/mods\" to a local clone with --source-map",
+      "dependencies_known": true
+    }
+  ],
+  "not_read": [],
+  "advisory": "advisory: value-coupled references, external code and drift are not modelled"
+}

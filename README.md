@@ -12,6 +12,9 @@ module, and follows each dependency output to the inputs and resources that use 
 combines that graph with the changed unit's plan. A dependent that only reads outputs the plan does not change
 does not need to be planned.
 
+The graph itself can be exported as JSON with `tgreach graph --json`, for tools that draw it
+or query it ([schema](docs/graph-json.md)).
+
 Status: **v0.1.0, the first public release.** The commands below work and are tested against
 Terraform's and Terragrunt's own output (see [Evidence](#evidence)). What is not known yet is how
 it does on your estate. That is what this release is for: [tell us](#feedback).

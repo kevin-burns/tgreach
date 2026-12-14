@@ -14,7 +14,9 @@ jobs:
         with:
           go-version-file: go.mod
           # The newest patch release, not the runner image's: govulncheck reports stdlib
-          # advisories that only a newer patch fixes.
+          # advisories that only a newer patch fixes. go.mod names an exact version, so this
+          # does not move past it: a stdlib fix needs the go line in go.mod bumped (and the
+          # version the README states). release.yml builds with the same go.mod version.
           check-latest: true
       - run: go vet ./...
       - run: go test -race ./...

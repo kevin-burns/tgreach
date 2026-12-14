@@ -60,7 +60,7 @@ brew install kevin-burns/tap/tgreach
 
 Or download a binary for Linux, macOS or Windows from the
 [releases page](https://github.com/kevin-burns/tgreach/releases), or install with Go
-(go.mod pins 1.27.4):
+(go.mod pins 1.27.5):
 
 ```
 go install github.com/kevin-burns/tgreach/cmd/tgreach@latest

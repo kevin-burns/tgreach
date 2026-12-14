@@ -18,3 +18,5 @@ Feature release: the graph tgreach builds can now be exported as JSON.
   example a reference and a `depends_on` to the same resource), only the first was kept, and
   which came first depended on map order. Every reason is now kept. No earlier output printed
   reasons, so this changes nothing you have seen before.
+- **Go 1.27.5** for GO-2026-7038 (excessive memory use when decoding JSON in `encoding/json`),
+  which govulncheck found reachable from HCL evaluation, the plan reader and the export.

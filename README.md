@@ -113,6 +113,9 @@ tgreach blast --live . --since main --filters  # filters file, e.g. for a CI che
 
 `blast` needs no cloud access. It compares the configuration at two revisions and seeds the
 blocks whose content changed. It ignores comments and formatting.
+It compares the code, not the values the code evaluates to. So a refactor that keeps every
+value the same can still list units. Example: a literal moved into a local. `affected --plan`
+reads the real plan and does not list them.
 
 A block's content includes the files it reads. An edit to only one of these files seeds the
 block that reads it:

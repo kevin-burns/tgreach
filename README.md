@@ -240,6 +240,23 @@ repository matches (`https://`, `git@github.com:acme/modules.git`, `ssh://`). Gi
 match in any letter case. Modules installed by
 `terraform init` are found through `.terraform/modules/modules.json`.
 
+Registry module sources (`tfr://`) are read from the copy Terragrunt downloaded, so no
+`--source-map` is needed after `terragrunt init` (or any run that downloads the source).
+`tfr:///` with three slashes is the default registry: the OpenTofu Registry when Terragrunt
+runs OpenTofu, the Terraform Registry when it runs Terraform. tgreach looks in the unit's
+`.terragrunt-cache` for a git checkout of the module's repository (`terraform-PROVIDER-NAME`
+under the namespace) at the tag of the `?version=`, `V` or `vV`. Only the files the repository
+tracks are read, not the files Terragrunt adds. The unit stays unreadable, with the reason,
+when no copy matches: a source with no `?version=`, a copy at another version, a registry that
+serves archives instead of git, or a download directory moved with `TG_DOWNLOAD_DIR`.
+
+`--source-map` also takes a registry module. Both public registries share one key,
+`NAMESPACE/NAME/PROVIDER`, in any spelling (`tfr:///Azure/x/azurerm`,
+`registry.terraform.io/Azure/x/azurerm`); a private registry keeps its host
+(`tf.acme.example/acme/x/aws`). The directory is read as it is, so `stats`, the reports and
+`graph --json` (`source_note`) say that the version was not checked. Checked with Terragrunt
+1.2.4 and OpenTofu 1.13.14.
+
 ### For diagrams and other tools: `graph`
 
 ```
@@ -409,7 +426,7 @@ tgreach stats    --live DIR
 tgreach reach    --live|--root DIR [--all-kinds]          # raw reachability, for oracles
 tgreach version
   --root DIR          a single Terraform root module instead of a live tree (unit "root")
-  --source-map R=DIR  read remote source repository R from a local clone (repeatable)
+  --source-map R=DIR  read remote repository or registry module R from a local directory (repeatable)
   --exit-code         affected, blast: exit 0 when nothing is downstream (or nothing changed),
                       4 when units are downstream, 5 when some cannot be ruled out or read
 ```

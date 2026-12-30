@@ -52,6 +52,8 @@ type Unit struct {
 	Readable  bool   `json:"readable"`
 	Source    string `json:"source,omitempty"`     // terraform.source as Terragrunt evaluates it
 	SourceDir string `json:"source_dir,omitempty"` // the module directory read for it
+	// SourceNote: what resolving the source did not check, e.g. a registry module version
+	SourceNote string `json:"source_note,omitempty"`
 }
 
 // UnitDependency is a dependency between units.
@@ -151,7 +153,7 @@ func Build(g *graph.Graph, res tgread.Result, opts Options) Document {
 	sort.Strings(units)
 	for _, u := range units {
 		s := res.Sources[u]
-		doc.Units = append(doc.Units, Unit{Name: u, Readable: !failed[u], Source: p.source(s.Source), SourceDir: p.path(s.Dir)})
+		doc.Units = append(doc.Units, Unit{Name: u, Readable: !failed[u], Source: p.source(s.Source), SourceDir: p.path(s.Dir), SourceNote: p.text(s.Note)})
 	}
 	for _, d := range g.UnitDependencies() {
 		doc.UnitDependencies = append(doc.UnitDependencies, UnitDependency{Dependent: d.Dependent, Dependency: d.Dependency, OrderingOnly: d.Ordering})

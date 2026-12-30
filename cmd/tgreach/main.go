@@ -100,7 +100,7 @@ func run() {
 	root := fs.String("root", "", "a single Terraform root module instead of a live tree (unit \"root\")")
 	asJSON := fs.Bool("json", false, "JSON output")
 	var ss, maps seeds
-	fs.Var(&maps, "source-map", "REPO=DIR: read remote sources from a local clone (repeatable)")
+	fs.Var(&maps, "source-map", "REPO=DIR: read a remote repository or registry module (NAMESPACE/NAME/PROVIDER) from a local directory (repeatable)")
 	fs.Var(&ss, "seed", "seed node, unit:ref (repeatable)")
 	since := fs.String("since", "", "git revision: seed with what changed between it and the working tree")
 	until := fs.String("until", "", "with --since: compare against this revision instead of the working tree")
@@ -114,7 +114,7 @@ func run() {
 	unitsOnly := fs.Bool("units-only", false, "graph: units and their dependencies only, no nodes or edges")
 	_ = fs.Parse(os.Args[2:])
 
-	opts := tgread.Options{SourceMap: map[string]string{}}
+	opts := tgread.Options{SourceMap: map[string]string{}, Checkout: readCheckout}
 	for _, m := range maps {
 		k, v, ok := strings.Cut(m, "=")
 		if !ok {
@@ -207,6 +207,9 @@ func run() {
 		for _, m := range res.Missing {
 			fmt.Printf("  NOT READ (opaque) %s\n", m)
 		}
+		for _, n := range sourceNotes(res) {
+			fmt.Printf("  NOT CHECKED %s\n", n)
+		}
 		for id, refs := range g.Unresolved() {
 			fmt.Printf("  unresolved in %s: %v\n", id, refs)
 		}
@@ -275,7 +278,7 @@ func run() {
 		}
 		cm := comment{Title: "downstream of " + code(*unitFlag), Changes: "Outputs changing", Changed: outs,
 			Affected: out.Affected, Kept: out.Kept, Unreadable: out.Unreadable, Widenings: out.Widenings,
-			Dependents: g.Dependents([]string{*unitFlag})}
+			Dependents: g.Dependents([]string{*unitFlag}), Unchecked: sourceNotes(res)}
 		defer finish(*exitCode, cm)
 		if *asJSON {
 			enc := json.NewEncoder(os.Stdout)
@@ -313,6 +316,7 @@ func run() {
 		if len(out.Unreadable) > 0 {
 			fmt.Printf("WARNING: %d units could not be read; their consumption is unknown: %s\n", len(out.Unreadable), strings.Join(out.Unreadable, ", "))
 		}
+		warnUnchecked(res)
 		fmt.Println(advisory)
 	case "reach":
 		addr := func(id graph.ID) string {
@@ -414,7 +418,7 @@ func run() {
 		kept := g.Kept(append(append([]string{}, seedUnits...), reached...))
 		rep.Kept = keptList(kept)
 		cm := comment{Changes: "Changed units", Changed: seedUnits, Removed: rep.Removed, Affected: reached, Kept: rep.Kept,
-			Unreadable: rep.Unreadable, Opaque: len(res.Missing), Widenings: rep.Widenings, Dependents: g.Dependents(seedUnits)}
+			Unreadable: rep.Unreadable, Opaque: len(res.Missing), Widenings: rep.Widenings, Dependents: g.Dependents(seedUnits), Unchecked: sourceNotes(res)}
 		defer finish(*exitCode, cm)
 		if *asFilters {
 			if len(seedUnits) == 0 {
@@ -488,6 +492,7 @@ func run() {
 		if len(rep.Unreadable) > 0 {
 			fmt.Printf("WARNING: %d units could not be read (run `stats`); anything that flows through them is missing from this report\n", len(rep.Unreadable))
 		}
+		warnUnchecked(res)
 		fmt.Printf("unresolved references: %d nodes\n%s\n", rep.Unresolved, advisory)
 	default:
 		fmt.Fprintln(os.Stderr, "unknown command", os.Args[1])
@@ -512,4 +517,29 @@ func load(isRoot bool, dir string, opts tgread.Options) (*graph.Graph, tgread.Re
 	}
 	res, err := tgread.LoadRoot(g, dir)
 	return g, res, err
+}
+
+// readCheckout adapts gitrev to the reader's port.
+func readCheckout(dir string) (tgread.Checkout, error) {
+	h, err := gitrev.ReadHead(dir)
+	return tgread.Checkout(h), err
+}
+
+// sourceNotes: "unit: note" for each unit whose source was resolved without checking
+// something, e.g. a registry version read from a --source-map directory. Sorted.
+func sourceNotes(res tgread.Result) []string {
+	var out []string
+	for u, s := range res.Sources {
+		if s.Note != "" {
+			out = append(out, u+": "+s.Note)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+func warnUnchecked(res tgread.Result) {
+	if n := len(sourceNotes(res)); n > 0 {
+		fmt.Printf("WARNING: %d units read a module version that was not checked (run `stats`)\n", n)
+	}
 }

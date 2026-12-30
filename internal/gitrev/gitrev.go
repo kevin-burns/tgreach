@@ -121,3 +121,62 @@ func run(dir string, args ...string) (string, error) {
 	}
 	return string(out), nil
 }
+
+// Head is what a git checkout holds at HEAD.
+type Head struct {
+	Remote string   // remote.origin.url, "" when none
+	Commit string   // HEAD
+	Tags   []string // tags pointing at HEAD
+	Files  []string // files tracked at HEAD, slash-separated
+}
+
+// ReadHead reports the checkout whose top directory is dir: a directory with a .git of its
+// own, such as a module Terragrunt downloaded. A directory inside another repository is
+// refused, so the live tree's own repository is never mistaken for a download.
+//
+// It reads objects and config only: no index, so no fsmonitor, hooks or filters run. The
+// checkout was made by Terragrunt on this machine; its config comes from that clone.
+func ReadHead(dir string) (Head, error) {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return Head{}, err
+	}
+	if fi, err := os.Lstat(filepath.Join(abs, ".git")); err != nil || !fi.IsDir() {
+		return Head{}, fmt.Errorf("%s: not a git checkout", dir)
+	}
+	top, err := run(abs, "rev-parse", "--show-toplevel")
+	if err != nil {
+		return Head{}, err
+	}
+	want, err := filepath.EvalSymlinks(abs)
+	if err != nil {
+		return Head{}, err
+	}
+	if got, err := filepath.EvalSymlinks(strings.TrimSpace(top)); err != nil || got != want {
+		return Head{}, fmt.Errorf("%s: not the top of its git checkout", dir)
+	}
+	var h Head
+	commit, err := run(abs, "rev-parse", "--verify", "HEAD^{commit}")
+	if err != nil {
+		return Head{}, err
+	}
+	h.Commit = strings.TrimSpace(commit)
+	if remote, err := run(abs, "config", "--get", "remote.origin.url"); err == nil {
+		h.Remote = strings.TrimSpace(remote)
+	}
+	tags, err := run(abs, "tag", "--points-at", h.Commit)
+	if err != nil {
+		return Head{}, err
+	}
+	h.Tags = strings.Fields(tags)
+	files, err := run(abs, "ls-tree", "-r", "-z", "--name-only", h.Commit)
+	if err != nil {
+		return Head{}, err
+	}
+	for _, f := range strings.Split(files, "\x00") {
+		if f != "" {
+			h.Files = append(h.Files, f)
+		}
+	}
+	return h, nil
+}

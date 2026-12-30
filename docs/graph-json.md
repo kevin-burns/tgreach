@@ -79,10 +79,13 @@ none".
 | `readable` | `false` when its configuration could not be read (see `unreadable_units`) |
 | `source` | `terraform.source` as Terragrunt evaluates it. Absent when the unit sets none (its own directory is the module). A source that evaluates to an absolute path (`get_repo_root()`) is made relative to the tree, keeping any `//subdir` |
 | `source_dir` | the module directory read. Absent when the source did not resolve, for example a remote source with no `--source-map` |
+| `source_note` | what tgreach did not check when it resolved the source, for example `version 0.5.0 not checked: read from the --source-map directory as it is`. Absent when nothing |
 
-A unit with a remote `source` and no `--source-map` is unreadable, but its `source` string is
+A unit with a remote `source` that did not resolve is unreadable, but its `source` string is
 still exported. A consumer can identify a registry or AVM module from it even though its
-resources are not visible.
+resources are not visible. A registry source (`tfr://`) resolves without `--source-map` when
+Terragrunt has downloaded it (see the README); `source_dir` is then inside the unit's
+`.terragrunt-cache`.
 
 ## Unit dependencies
 

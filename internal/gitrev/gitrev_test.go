@@ -75,3 +75,46 @@ func TestCheckoutRefusesOptionLikeRevisions(t *testing.T) {
 		t.Errorf("an option-like revision made git write %s", out)
 	}
 }
+
+func TestReadHeadReportsRemoteTagsAndTrackedFiles(t *testing.T) {
+	repo := t.TempDir()
+	git(t, repo, "init", "-q")
+	os.MkdirAll(filepath.Join(repo, "modules", "sub"), 0o755)
+	os.WriteFile(filepath.Join(repo, "main.tf"), []byte("# m\n"), 0o644)
+	os.WriteFile(filepath.Join(repo, "modules", "sub", "main.tf"), []byte("# s\n"), 0o644)
+	git(t, repo, "add", ".")
+	git(t, repo, "commit", "-qm", "v1")
+	git(t, repo, "tag", "v1.0.0")
+	git(t, repo, "remote", "add", "origin", "https://github.com/acme/terraform-aws-net")
+	// What Terragrunt adds to the working directory is not tracked.
+	os.WriteFile(filepath.Join(repo, "backend.tf"), []byte("# generated\n"), 0o644)
+
+	h, err := ReadHead(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if h.Remote != "https://github.com/acme/terraform-aws-net" || len(h.Commit) < 40 {
+		t.Errorf("remote %q commit %q", h.Remote, h.Commit)
+	}
+	if len(h.Tags) != 1 || h.Tags[0] != "v1.0.0" {
+		t.Errorf("tags = %v", h.Tags)
+	}
+	if want := []string{"main.tf", "modules/sub/main.tf"}; len(h.Files) != 2 || h.Files[0] != want[0] || h.Files[1] != want[1] {
+		t.Errorf("files = %v, want %v (backend.tf is untracked)", h.Files, want)
+	}
+}
+
+func TestReadHeadRefusesADirectoryInsideAnotherRepository(t *testing.T) {
+	repo := t.TempDir()
+	git(t, repo, "init", "-q")
+	inner := filepath.Join(repo, "live", ".terragrunt-cache", "a", "b")
+	os.MkdirAll(inner, 0o755)
+	if _, err := ReadHead(inner); err == nil {
+		t.Fatal("a directory without its own .git was read as a checkout")
+	}
+	// A .git that is not the checkout's top (a stray directory) is refused too.
+	os.MkdirAll(filepath.Join(inner, ".git"), 0o755)
+	if _, err := ReadHead(inner); err == nil {
+		t.Fatal("a stray .git directory inside the live repository was read as a checkout")
+	}
+}

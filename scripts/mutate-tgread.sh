@@ -3,13 +3,13 @@
 # time and require the tests to go red. Restores the files on exit.
 set -u
 cd "$(dirname "$0")/../internal/tgread" || exit 2
-for f in tgread.go stack.go eval.go lint.go; do cp $f /tmp/gs-$f.bak; done
-trap 'for f in tgread.go stack.go eval.go lint.go; do cp /tmp/gs-$f.bak $f; done' EXIT
+for f in tgread.go stack.go eval.go lint.go registry.go; do cp $f /tmp/gs-$f.bak; done
+trap 'for f in tgread.go stack.go eval.go lint.go registry.go; do cp /tmp/gs-$f.bak $f; done' EXIT
 fail=0
 # A control is only meaningful against a green baseline: every mutant of a red suite is "red".
 go test -timeout 120s . >/dev/null 2>&1 || { echo "BASELINE RED: fix the tests before running controls"; exit 2; }
 mut() { # file name anchor replacement
-  for f in tgread.go stack.go eval.go lint.go; do cp /tmp/gs-$f.bak $f; done
+  for f in tgread.go stack.go eval.go lint.go registry.go; do cp /tmp/gs-$f.bak $f; done
   python3 -c "p='$1';s=open(p).read();assert s.count('''$3''')==1,'anchor';open(p,'w').write(s.replace('''$3''','''$4''',1))" || { echo "ANCHOR MISSING: $2"; fail=1; return; }
   if go test -timeout 60s . >/dev/null 2>&1; then echo "STILL GREEN: $2"; fail=1; else echo "red: $2"; fi
 }
@@ -20,7 +20,7 @@ mut stack.go  "stack locals/values"  'g.AddEdge(from, tg, graph.UnitInput)' '_ =
 mut stack.go  "nested stack values"  'stackRefsInto(g, from, expr, []graph.ID{stackNode(s, "values", k)})' '_ = expr'
 mut stack.go  "autoinclude"          'pre = append(pre, nb.Body)' '_ = nb'
 mut tgread.go "unit.X.path"          'f.deps[b.Labels[0]] = siblings[p]' '_ = p'
-mut tgread.go "source map"           'return filepath.Join(local, sub), nil' 'return local, nil'
+mut tgread.go "source map"           'return moduleSource{dir: filepath.Join(local, sub)}, nil' 'return moduleSource{dir: local}, nil'
 mut eval.go   "find_in_parent_folders" 'return cty.StringVal(filepath.Join(d, name)), nil' 'return cty.StringVal(d), nil'
 mut eval.go   "dirname"              'return filepath.Dir(a[0].AsString()), nil' 'return a[0].AsString(), nil'
 mut eval.go   "get_terragrunt_dir"   'return s.tgDir, nil' 'return s.fileDir, nil'
@@ -65,8 +65,10 @@ mut tgread.go "deterministic other-channel hash" 'sort.Strings(otherHashes) // e
 # one-level read_terragrunt_config special case was replaced by withReads (2026-12-02).
 mut tgread.go "salvage: deps-known only when salvaged" 'g.MarkUnitUnreadable(f.Unit, f.salvaged != nil)' 'g.MarkUnitUnreadable(f.Unit, true)'
 mut tgread.go "salvage: lenient re-read"  'f.salvaged, _ = readUnit(live, dir, dir, nil, nil, lenient)' '_ = lenient'
-mut tgread.go "salvage: lenient source"   'if u.source, err = resolveSource(u.dir, src, opts, f.scope.fs); err != nil {
-				if opts.lenient {' 'if u.source, err = resolveSource(u.dir, src, opts, f.scope.fs); err != nil {
+mut tgread.go "salvage: lenient source"   'u.source, u.sourceOnly, u.sourceNote = ms.dir, ms.only, ms.note // "" on error: no module dir
+			if err != nil {
+				if opts.lenient {' 'u.source, u.sourceOnly, u.sourceNote = ms.dir, ms.only, ms.note // "" on error: no module dir
+			if err != nil {
 				if false {'
 mut tgread.go "salvage: deps recorded"    'addUnitDeps(g, f.salvaged, byName, func(string) bool { return true }, true)' '_ = byName'
 mut tgread.go "salvage: module failure"   'Err: fmt.Errorf("module %s: %w", u.source, err), salvaged: u})' 'Err: fmt.Errorf("module %s: %w", u.source, err)})'
@@ -80,7 +82,7 @@ mut stack.go  "stack enabled unknown reported" 'Err: fmt.Errorf("%s %q: enabled 
 				continue'
 mut stack.go  "stack include adds blocks" '			out = append(out, ib)' '			_ = ib'
 mut tgread.go "terraform.source from the generated dir" 'resolveSource(u.dir, src, opts, f.scope.fs)' 'resolveSource(tmpl, src, opts, f.scope.fs)'
-mut stack.go  "stack source from the generated dir" 'return resolveSource(genDir, src, opts, opts.fs)' 'return resolveSource(srcDir, src, opts, opts.fs)'
+mut stack.go  "stack source from the generated dir" 'ms, err := resolveSource(genDir, src, opts, opts.fs)' 'ms, err := resolveSource(srcDir, src, opts, opts.fs)'
 mut stack.go  "unit/stack expansion instances" 'insts, expanded = is, true' 'insts, expanded = is[:0], true'
 mut stack.go  "expansion: per-instance enabled" '		sc.iter = c.vars
 		if a, ok' '		if a, ok'
@@ -133,4 +135,9 @@ mut tgread.go "lint: stack sibling paths not checked" '	if siblings == nil && !f
 mut tgread.go "source map: user@ stripped" '	if i := strings.LastIndex(host, "@"); i >= 0 { // user@ (git@github.com)' '	if i := strings.LastIndex(host, "@"); false && i >= 0 {'
 mut tgread.go "source map: scp-like host:path" '		r = host + "/" + r[len(host)+1:]' '		_ = 0'
 mut tgread.go "source map: GitHub case folded" '		r = strings.ToLower(r)' '		_ = 0'
+mut tgread.go   "registry: only tracked files"   '		reads.Only = u.sourceOnly' '		reads.Only = nil'
+mut registry.go "registry: download is this module" '|| !a.isRepo(got.Remote) ' ''
+mut registry.go "registry: download at the version" ' || !hasVersion(got.Tags, a.version)' ''
+mut registry.go "registry: public hosts share a key" 'if a.host != "" && !publicRegistries[a.host] {' 'if a.host != "" {'
+mut registry.go "registry: two commits refused" 'if match != "" && got.Commit != co.Commit {' 'if false {'
 exit $fail

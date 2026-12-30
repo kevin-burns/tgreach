@@ -122,7 +122,8 @@ func readStack(live, genDir, srcDir string, parent *stack, values map[string]hcl
 		}
 		// A relative source resolves against the stack's generated directory, also for a block
 		// from an included file (checked on Terragrunt 1.2.3: it copies <genDir>/<source>).
-		return resolveSource(genDir, src, opts, opts.fs)
+		ms, err := resolveSource(genDir, src, opts, opts.fs)
+		return ms.dir, err
 	}
 	// One component per unit or stack block, or per instance of an expanded one. An instance is
 	// addressed as label[key]: unit.label["key"].path, dependency outputs.label["key"].

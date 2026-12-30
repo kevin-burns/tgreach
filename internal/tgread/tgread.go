@@ -60,6 +60,7 @@ type Result struct {
 type UnitSource struct {
 	Source string // terraform.source as Terragrunt evaluates it; "" when the unit sets none
 	Dir    string // the module directory; "" when the source did not resolve to one
+	Note   string // what resolving the source did not check, e.g. a registry version; "" when nothing
 }
 
 // Failure is a unit (or stack) that could not be read. Its blast is unknown.
@@ -81,6 +82,10 @@ type Options struct {
 	// SourceMap maps a remote repository ("github.com/acme/catalog") to a local clone, like
 	// Terragrunt's --source-map. Applies to unit.source in stack files and terraform.source.
 	SourceMap map[string]string
+	// Checkout reports what the git checkout at dir holds. With it, a registry source (tfr://)
+	// with no --source-map entry is read from the copy Terragrunt downloaded into the unit's
+	// .terragrunt-cache. nil: registry sources need --source-map.
+	Checkout func(dir string) (Checkout, error)
 
 	fs     fsView    // generated stack directories -> their source directories (set by readStack)
 	values cty.Value // the stack values of the unit being read (set by readStack)
@@ -110,6 +115,8 @@ type unit struct {
 	reads      map[string]*file // local name -> file read with read_terragrunt_config(...)
 	source     string           // resolved local module dir ("" when terraform.source did not resolve)
 	sourceText string           // terraform.source as evaluated ("" when the unit has none)
+	sourceOnly []string         // the files of source to read (nil: all), for a downloaded registry module
+	sourceNote string           // what resolving the source did not check ("" when nothing)
 	sourceExpr hclsyntax.Expression
 	sourceAt   *hcl.Range           // terraform.source attribute, when set: its hash covers ?ref= bumps
 	depBlocks  map[string]hcl.Range // dependency label -> block (its hash covers config_path edits)
@@ -145,7 +152,11 @@ func LoadWith(g *graph.Graph, live string, opts Options) (Result, error) {
 	}
 	sm := map[string]string{}
 	for k, v := range opts.SourceMap {
-		if sm[normRepo(k)], err = filepath.Abs(v); err != nil {
+		key, ok := registryKey(k)
+		if !ok {
+			key = normRepo(k)
+		}
+		if sm[key], err = filepath.Abs(v); err != nil {
 			return Result{}, err
 		}
 	}
@@ -164,6 +175,8 @@ func LoadWith(g *graph.Graph, live string, opts Options) (Result, error) {
 	// A file read with an unknown path (file(var.x)) may be anywhere in the live tree.
 	reads := hclread.ReadOptions{Bounds: []string{live}, Cache: hclread.NewDirCache()}
 	for _, u := range units {
+		reads := reads
+		reads.Only = u.sourceOnly
 		r, err := hclread.LoadModuleWith(g, u.name, u.source, u.extra, reads)
 		if err != nil {
 			res.Failed = append(res.Failed, Failure{Unit: u.name, Err: fmt.Errorf("module %s: %w", u.source, err), salvaged: u})
@@ -231,11 +244,11 @@ func LoadWith(g *graph.Graph, live string, opts Options) (Result, error) {
 	res.Sources = map[string]UnitSource{}
 	for _, u := range ok {
 		res.Units = append(res.Units, u.name)
-		res.Sources[u.name] = UnitSource{Source: u.sourceText, Dir: u.source}
+		res.Sources[u.name] = UnitSource{Source: u.sourceText, Dir: u.source, Note: u.sourceNote}
 	}
 	for _, f := range res.Failed {
 		if f.salvaged != nil {
-			res.Sources[f.Unit] = UnitSource{Source: f.salvaged.sourceText, Dir: f.salvaged.source}
+			res.Sources[f.Unit] = UnitSource{Source: f.salvaged.sourceText, Dir: f.salvaged.source, Note: f.salvaged.sourceNote}
 		}
 	}
 	for _, f := range res.Failed {
@@ -507,7 +520,9 @@ func (u *unit) readFileBlocks(live string, f *file, tmpl string, siblings map[st
 				}
 			}
 			u.sourceText = src
-			if u.source, err = resolveSource(u.dir, src, opts, f.scope.fs); err != nil {
+			ms, err := resolveSource(u.dir, src, opts, f.scope.fs)
+			u.source, u.sourceOnly, u.sourceNote = ms.dir, ms.only, ms.note // "" on error: no module dir
+			if err != nil {
 				if opts.lenient {
 					continue
 				}
@@ -782,7 +797,14 @@ func hasNonPathRefs(expr hclsyntax.Expression) bool {
 // hcl/blocks/stack: "A relative source in the nested stack file resolves against
 // .terragrunt-stack/dev"; the same for terraform.source, checked on 1.2.3). fs maps a path
 // inside a generated directory back to the source directory it copies.
-func resolveSource(dir, src string, opts Options, fs fsView) (string, error) {
+func resolveSource(dir, src string, opts Options, fs fsView) (moduleSource, error) {
+	if a, ok, err := parseRegistry(src); ok {
+		if err != nil {
+			return moduleSource{}, err
+		}
+		d, only, note, err := resolveRegistry(dir, src, a, opts)
+		return moduleSource{dir: d, only: only, note: note}, err
+	}
 	s := strings.TrimPrefix(src, "git::")
 	if i := strings.Index(s, "?"); i >= 0 {
 		s = s[:i]
@@ -791,16 +813,23 @@ func resolveSource(dir, src string, opts Options, fs fsView) (string, error) {
 		if !filepath.IsAbs(s) {
 			s = filepath.Join(dir, s)
 		}
-		return fs.real(filepath.Clean(strings.Replace(s, "//", "/", 1))), nil
+		return moduleSource{dir: fs.real(filepath.Clean(strings.Replace(s, "//", "/", 1)))}, nil
 	}
 	if strings.HasPrefix(s, "cas::") {
-		return "", fmt.Errorf("source %q is a Terragrunt CAS reference; read the stack file, not .terragrunt-stack", src)
+		return moduleSource{}, fmt.Errorf("source %q is a Terragrunt CAS reference; read the stack file, not .terragrunt-stack", src)
 	}
 	repo, sub := splitRemote(s)
 	if local, ok := opts.SourceMap[normRepo(repo)]; ok {
-		return filepath.Join(local, sub), nil
+		return moduleSource{dir: filepath.Join(local, sub)}, nil
 	}
-	return "", fmt.Errorf("remote source %q: map %q to a local clone with --source-map", src, normRepo(repo))
+	return moduleSource{}, fmt.Errorf("remote source %q: map %q to a local clone with --source-map", src, normRepo(repo))
+}
+
+// moduleSource is where a source resolved to.
+type moduleSource struct {
+	dir  string
+	only []string // the configuration files of dir to read; nil: all of them
+	note string   // what was not checked on the way, "" when nothing
 }
 
 // splitRemote splits "github.com/acme/catalog//units/db" at the "//" that follows the

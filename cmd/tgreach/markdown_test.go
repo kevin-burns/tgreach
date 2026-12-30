@@ -117,3 +117,13 @@ func TestCodeSpan(t *testing.T) {
 		}
 	}
 }
+
+func TestCommentSaysWhenAModuleVersionWasNotChecked(t *testing.T) {
+	got := markdownComment(comment{Title: "t", Changes: "Changed units", Changed: []string{"a"}, Unchecked: []string{"a: version 0.5.0 not checked: read from the --source-map directory as it is"}})
+	if !strings.Contains(got, "1 unit read a registry module from a `--source-map` directory without checking its version") {
+		t.Errorf("no note for an unchecked version:\n%s", got)
+	}
+	if strings.Contains(markdownComment(comment{Title: "t", Changes: "Changed units", Changed: []string{"a"}}), "without checking its version") {
+		t.Error("the note appears with nothing unchecked")
+	}
+}

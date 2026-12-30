@@ -24,6 +24,7 @@ type comment struct {
 	Kept       []keptUnit          // units that cannot be ruled out, with a reason each
 	Unreadable []string            // units that could not be read: the result is incomplete
 	Opaque     int                 // configuration parts read as one opaque node
+	Unchecked  []string            // "unit: note": module versions read without being checked
 	Widenings  []string            // values that widen to everything they could reach
 	Resources  map[string][]string // blast: resources in the blast, per unit
 	Dependents []string            // every unit that depends on the change in the dependency graph
@@ -65,6 +66,11 @@ func markdownComment(c comment) string {
 	if c.Opaque > 0 {
 		w.line("> [!NOTE]")
 		w.line(fmt.Sprintf("> %s of the configuration (missing local module sources, .tf.json/.tofu files) %s read as one opaque node each.", count(c.Opaque, "part"), pick(c.Opaque, "is", "are")))
+		w.line("")
+	}
+	if n := len(c.Unchecked); n > 0 {
+		w.line("> [!NOTE]")
+		w.line(fmt.Sprintf("> %s read a registry module from a `--source-map` directory without checking its version.", count(n, "unit")))
 		w.line("")
 	}
 	if len(c.Changed)+len(c.Removed) == 0 {

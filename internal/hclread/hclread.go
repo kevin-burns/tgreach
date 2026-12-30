@@ -74,6 +74,10 @@ type ReadOptions struct {
 	Bounds []string
 	// Cache shares directory hashes between modules loaded from one tree (nil: none).
 	Cache *DirCache
+	// Only: the files of the root module's directory to read; nil reads every one. For a
+	// module downloaded by Terragrunt, whose working directory also holds the unit's copied
+	// and generated files.
+	Only []string
 }
 
 // LoadModuleWith is LoadModule with read options.
@@ -91,6 +95,12 @@ func LoadModuleWith(g *graph.Graph, unit, dir string, extra []Extra, opts ReadOp
 		cache = NewDirCache()
 	}
 	l := &loader{g: g, unit: unit, root: root, bounds: opts.Bounds, cache: cache, installed: installed, srcs: map[string][]byte{}}
+	if opts.Only != nil {
+		l.only = map[string]bool{}
+		for _, f := range opts.Only {
+			l.only[f] = true
+		}
+	}
 	if err := l.module(dir, "", extra, nil); err != nil {
 		return Result{}, err
 	}
@@ -102,6 +112,7 @@ type loader struct {
 	root      string // the root module's directory (path.root, path.cwd)
 	bounds    []string
 	cache     *DirCache
+	only      map[string]bool // ReadOptions.Only; nil: no filter
 	unit      string
 	moved     []Moved
 	installed map[string]string // module key ("net.sub") -> directory, from modules.json
@@ -184,7 +195,8 @@ func HashRange(src []byte, r hcl.Range) string {
 
 // parseDir parses every .tf file of dir plus extra; srcs receives each file's contents by
 // the name used in its ranges (for content hashes).
-func parseDir(dir string, extra []Extra, srcs map[string][]byte) ([]*hclsyntax.Body, []string, error) {
+// only, when not nil, names the files of dir that may be read.
+func parseDir(dir string, extra []Extra, srcs map[string][]byte, only map[string]bool) ([]*hclsyntax.Body, []string, error) {
 	var bodies []*hclsyntax.Body
 	var names []string
 	entries, err := os.ReadDir(dir)
@@ -194,7 +206,7 @@ func parseDir(dir string, extra []Extra, srcs map[string][]byte) ([]*hclsyntax.B
 	var files []string
 	for _, e := range entries {
 		// .tofu files are OpenTofu-only; a PoC limitation to revisit (they override .tf).
-		if !e.IsDir() && strings.HasSuffix(e.Name(), ".tf") {
+		if !e.IsDir() && strings.HasSuffix(e.Name(), ".tf") && (only == nil || only[e.Name()]) {
 			files = append(files, e.Name())
 		}
 	}
@@ -250,7 +262,11 @@ func unreadFiles(dir string) ([]string, error) {
 // module loads one module. call is the module call it is loaded from (nil for the root
 // module, whose variables are not known here); it is used only to evaluate file paths.
 func (l *loader) module(dir, module string, extra []Extra, call *callSite) error {
-	bodies, _, err := parseDir(dir, extra, l.srcs)
+	var only map[string]bool
+	if module == "" {
+		only = l.only
+	}
+	bodies, _, err := parseDir(dir, extra, l.srcs, only)
 	if err != nil {
 		return err
 	}
